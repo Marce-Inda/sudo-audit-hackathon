@@ -1,0 +1,23 @@
+{
+  "apiVersion": "policy.example/v1",
+  "kind": "NetworkPolicy",
+  "metadata": {
+    "name": "unknown-field"
+  },
+  "spec": {
+    "subject": {
+      "type": "cgroup",
+      "name": "x"
+    },
+    "direction": "egress",
+    "rules": [
+      {
+        "effect": "allow",
+        "priority": 1
+      }
+    ],
+    "defaultAction": "deny",
+    "mode": "audit",
+    "extra": true
+  }
+}

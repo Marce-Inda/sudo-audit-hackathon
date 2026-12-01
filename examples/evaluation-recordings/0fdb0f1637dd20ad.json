@@ -1,0 +1,78 @@
+{
+  "text_hash": "0fdb0f1637dd20ade38d2bc1b1174c05c7240885aada4caeb007366ae748c513",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 8085,
+    "response_hash": "16dd4a95b90f9fb024e1fd000c75ade15183f626d5ce8adb41ef8982b270e37c"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "reports-policy"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "reports"
+        },
+        "direction": "egress",
+        "rules": [
+          {
+            "effect": "allow",
+            "destination": {
+              "cidr": "203.0.113.0/24"
+            },
+            "protocols": [
+              "tcp"
+            ],
+            "ports": [
+              443
+            ]
+          }
+        ],
+        "defaultAction": "deny",
+        "mode": "audit"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "reports"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "salida"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "permitir"
+      },
+      {
+        "path": "spec.rules[0].destination.cidr",
+        "quote": "203.0.113.0/24"
+      },
+      {
+        "path": "spec.rules[0].protocols[0]",
+        "quote": "TCP"
+      },
+      {
+        "path": "spec.rules[0].ports[0]",
+        "quote": "443"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Bloquear todo otro tráfico saliente"
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

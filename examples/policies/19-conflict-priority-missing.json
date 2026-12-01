@@ -1,0 +1,37 @@
+{
+  "apiVersion": "policy.example/v1",
+  "kind": "NetworkPolicy",
+  "metadata": {
+    "name": "conflict-4"
+  },
+  "spec": {
+    "subject": {
+      "type": "cgroup",
+      "name": "x"
+    },
+    "direction": "egress",
+    "rules": [
+      {
+        "effect": "allow",
+        "priority": 5,
+        "destination": {
+          "cidr": "192.0.2.0/24"
+        },
+        "protocols": [
+          "tcp"
+        ]
+      },
+      {
+        "effect": "deny",
+        "destination": {
+          "cidr": "192.0.2.0/24"
+        },
+        "protocols": [
+          "tcp"
+        ]
+      }
+    ],
+    "defaultAction": "deny",
+    "mode": "enforce"
+  }
+}

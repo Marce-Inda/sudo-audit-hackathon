@@ -1,0 +1,17 @@
+{
+  "apiVersion": "policy.example/v1",
+  "kind": "NetworkPolicy",
+  "metadata": {
+    "name": "empty-rules"
+  },
+  "spec": {
+    "subject": {
+      "type": "cgroup",
+      "name": "idle"
+    },
+    "direction": "egress",
+    "rules": [],
+    "defaultAction": "allow",
+    "mode": "audit"
+  }
+}

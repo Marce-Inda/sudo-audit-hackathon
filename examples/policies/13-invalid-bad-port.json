@@ -1,0 +1,27 @@
+{
+  "apiVersion": "policy.example/v1",
+  "kind": "NetworkPolicy",
+  "metadata": {
+    "name": "bad-port"
+  },
+  "spec": {
+    "subject": {
+      "type": "cgroup",
+      "name": "x"
+    },
+    "direction": "egress",
+    "rules": [
+      {
+        "effect": "allow",
+        "protocols": [
+          "tcp"
+        ],
+        "ports": [
+          70000
+        ]
+      }
+    ],
+    "defaultAction": "deny",
+    "mode": "audit"
+  }
+}

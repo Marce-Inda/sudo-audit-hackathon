@@ -1,0 +1,30 @@
+{
+  "apiVersion": "policy.example/v1",
+  "kind": "NetworkPolicy",
+  "metadata": {
+    "name": "ingress-allow"
+  },
+  "spec": {
+    "subject": {
+      "type": "cgroup",
+      "name": "metrics-agent"
+    },
+    "direction": "ingress",
+    "rules": [
+      {
+        "effect": "allow",
+        "destination": {
+          "cidr": "10.0.0.0/8"
+        },
+        "protocols": [
+          "tcp"
+        ],
+        "ports": [
+          9090
+        ]
+      }
+    ],
+    "defaultAction": "deny",
+    "mode": "enforce"
+  }
+}

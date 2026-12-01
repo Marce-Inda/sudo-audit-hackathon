@@ -1,0 +1,29 @@
+{
+  "apiVersion": "policy.example/v1",
+  "kind": "NetworkPolicy",
+  "metadata": {
+    "name": "payments-egress-enforce"
+  },
+  "spec": {
+    "subject": {
+      "type": "cgroup",
+      "name": "payments"
+    },
+    "direction": "egress",
+    "rules": [
+      {
+        "effect": "deny",
+        "destination": {
+          "cidrExcept": [
+            "10.0.0.0/8"
+          ]
+        },
+        "protocols": [
+          "tcp"
+        ]
+      }
+    ],
+    "defaultAction": "allow",
+    "mode": "enforce"
+  }
+}

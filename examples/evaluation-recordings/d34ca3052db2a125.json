@@ -1,0 +1,21 @@
+{
+  "text_hash": "d34ca3052db2a1258fa8c6e1441f2da49d424f5ec8933ba02160926d9376554c",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 5808,
+    "response_hash": "9010bd13d3ba84c67a54279552a6ca69d3a2134bad4809928c637aa16b33253c"
+  },
+  "result": {
+    "status": "needs_clarification",
+    "policy": null,
+    "evidence": [],
+    "clarifications": [
+      {
+        "term": "destinos autorizados",
+        "question": "¿Qué CIDR corresponde a destinos autorizados?"
+      }
+    ],
+    "assumptions": []
+  }
+}

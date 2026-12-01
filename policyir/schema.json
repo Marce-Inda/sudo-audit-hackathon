@@ -1,0 +1,142 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://policy.example/schemas/policyir/v1.json",
+  "title": "PolicyIR",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "kind", "metadata", "spec"],
+  "properties": {
+    "apiVersion": {
+      "type": "string",
+      "const": "policy.example/v1"
+    },
+    "kind": {
+      "type": "string",
+      "const": "NetworkPolicy"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["subject", "direction", "rules", "defaultAction", "mode"],
+      "properties": {
+        "subject": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "name"],
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "cgroup"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "direction": {
+          "type": "string",
+          "enum": ["ingress", "egress"]
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/rule"
+          }
+        },
+        "defaultAction": {
+          "type": "string",
+          "enum": ["allow", "deny"]
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["audit", "enforce"]
+        }
+      }
+    }
+  },
+  "definitions": {
+    "destination": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cidr": {
+          "type": "string"
+        },
+        "cidrExcept": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        }
+      },
+      "oneOf": [
+        {
+          "required": ["cidr"],
+          "not": {
+            "required": ["cidrExcept"]
+          }
+        },
+        {
+          "required": ["cidrExcept"],
+          "not": {
+            "required": ["cidr"]
+          }
+        }
+      ]
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["effect"],
+      "properties": {
+        "effect": {
+          "type": "string",
+          "enum": ["allow", "deny"]
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "destination": {
+          "$ref": "#/definitions/destination"
+        },
+        "protocols": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["tcp", "udp"]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}

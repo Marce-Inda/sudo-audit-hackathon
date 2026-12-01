@@ -1,0 +1,87 @@
+{
+  "text_hash": "51e88fcf024e4a97cdcfe331d19dce725dc294cc86e1c74ad41a9688d69df71b",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 9275,
+    "response_hash": "9c016ab587fe11ae308d34a63ba974c87973b804b8382b53944c25d671fa544f"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "payments-policy"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "payments"
+        },
+        "direction": "egress",
+        "rules": [
+          {
+            "effect": "allow",
+            "destination": {
+              "cidr": "10.0.0.0/8"
+            },
+            "protocols": [
+              "tcp"
+            ],
+            "ports": [
+              443,
+              5432
+            ]
+          }
+        ],
+        "defaultAction": "deny",
+        "mode": "enforce"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "payments"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "saliente"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "pueden usar"
+      },
+      {
+        "path": "spec.rules[0].destination.cidr",
+        "quote": "10.0.0.0/8"
+      },
+      {
+        "path": "spec.rules[0].protocols[0]",
+        "quote": "TCP"
+      },
+      {
+        "path": "spec.rules[0].ports[0]",
+        "quote": "443"
+      },
+      {
+        "path": "spec.rules[0].ports[1]",
+        "quote": "5432"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Bloquear todo otro tráfico saliente"
+      },
+      {
+        "path": "spec.mode",
+        "quote": "Modo enforce"
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

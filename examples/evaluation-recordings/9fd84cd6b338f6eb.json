@@ -1,0 +1,82 @@
+{
+  "text_hash": "9fd84cd6b338f6ebb0230cbaf3cb303236e7bec1f1655e09f7d3e097b134b918",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 8503,
+    "response_hash": "0bf2026802c1644fb40dbaf3b2feede165d29f6f975e3bfdbfe2a534ef88d390"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "shipping-policy"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "shipping"
+        },
+        "direction": "egress",
+        "rules": [
+          {
+            "effect": "allow",
+            "destination": {
+              "cidr": "10.5.0.0/16"
+            },
+            "protocols": [
+              "tcp"
+            ],
+            "ports": [
+              443
+            ]
+          }
+        ],
+        "defaultAction": "deny",
+        "mode": "enforce"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "shipping"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "tráfico saliente"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "permitir"
+      },
+      {
+        "path": "spec.rules[0].destination.cidr",
+        "quote": "10.5.0.0/16"
+      },
+      {
+        "path": "spec.rules[0].protocols[0]",
+        "quote": "TCP"
+      },
+      {
+        "path": "spec.rules[0].ports[0]",
+        "quote": "443"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Bloquear todo otro tráfico saliente."
+      },
+      {
+        "path": "spec.mode",
+        "quote": "Modo enforce."
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

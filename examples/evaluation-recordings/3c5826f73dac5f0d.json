@@ -1,0 +1,78 @@
+{
+  "text_hash": "3c5826f73dac5f0d078c1e419be8bb13fe6084fc53498538267bbcadba59dbf1",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 9557,
+    "response_hash": "8a6841a56b0657a7f2d5976ee938f359b8a998fdae2a939abc06677a1bd8e69c"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "inventory-policy"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "inventory"
+        },
+        "direction": "egress",
+        "rules": [
+          {
+            "effect": "allow",
+            "destination": {
+              "cidr": "10.20.0.0/16"
+            },
+            "protocols": [
+              "tcp"
+            ],
+            "ports": [
+              8443
+            ]
+          }
+        ],
+        "defaultAction": "deny",
+        "mode": "audit"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "inventory"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "salida"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "Permitir"
+      },
+      {
+        "path": "spec.rules[0].destination.cidr",
+        "quote": "10.20.0.0/16"
+      },
+      {
+        "path": "spec.rules[0].protocols[0]",
+        "quote": "TCP"
+      },
+      {
+        "path": "spec.rules[0].ports[0]",
+        "quote": "8443"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Bloquear el resto del tráfico saliente"
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

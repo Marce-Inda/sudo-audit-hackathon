@@ -1,0 +1,25 @@
+{
+  "apiVersion": "policy.example/v1",
+  "kind": "NetworkPolicy",
+  "metadata": {
+    "name": "allow-all-egress"
+  },
+  "spec": {
+    "subject": {
+      "type": "cgroup",
+      "name": "billing"
+    },
+    "direction": "egress",
+    "rules": [
+      {
+        "effect": "allow",
+        "protocols": [
+          "tcp",
+          "udp"
+        ]
+      }
+    ],
+    "defaultAction": "deny",
+    "mode": "audit"
+  }
+}

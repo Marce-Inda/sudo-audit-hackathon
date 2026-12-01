@@ -1,0 +1,83 @@
+{
+  "text_hash": "86ebe941f3886a45f370ea4d6733389d6a7e8d90f735aba74bdb970022bf6ff9",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 7220,
+    "response_hash": "befa15124131ba3d5fe003f9e1c8e38d077476be2915342a6a244a469fb717f6"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "backup-policy"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "backup"
+        },
+        "direction": "egress",
+        "rules": [
+          {
+            "effect": "allow",
+            "destination": {
+              "cidr": "203.0.113.7/32"
+            },
+            "protocols": [
+              "tcp"
+            ],
+            "ports": [
+              22,
+              443
+            ]
+          }
+        ],
+        "defaultAction": "deny",
+        "mode": "audit"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "backup"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "salida"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Bloquear todo otro tráfico saliente"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "pueden usar"
+      },
+      {
+        "path": "spec.rules[0].destination.cidr",
+        "quote": "203.0.113.7/32"
+      },
+      {
+        "path": "spec.rules[0].protocols[0]",
+        "quote": "TCP"
+      },
+      {
+        "path": "spec.rules[0].ports[0]",
+        "quote": "22"
+      },
+      {
+        "path": "spec.rules[0].ports[1]",
+        "quote": "443"
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "apiVersion": "policy.example/v1",
+  "kind": "NetworkPolicy",
+  "metadata": {
+    "name": "missing-subject"
+  },
+  "spec": {
+    "direction": "egress",
+    "rules": [
+      {
+        "effect": "allow"
+      }
+    ],
+    "defaultAction": "deny",
+    "mode": "audit"
+  }
+}

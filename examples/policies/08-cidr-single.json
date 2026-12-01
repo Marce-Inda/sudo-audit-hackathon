@@ -1,0 +1,28 @@
+{
+  "apiVersion": "policy.example/v1",
+  "kind": "NetworkPolicy",
+  "metadata": {
+    "name": "single-cidr"
+  },
+  "spec": {
+    "subject": {
+      "type": "cgroup",
+      "name": "archive"
+    },
+    "direction": "egress",
+    "rules": [
+      {
+        "effect": "allow",
+        "destination": {
+          "cidr": "198.51.100.0/24"
+        },
+        "protocols": [
+          "tcp",
+          "udp"
+        ]
+      }
+    ],
+    "defaultAction": "deny",
+    "mode": "audit"
+  }
+}

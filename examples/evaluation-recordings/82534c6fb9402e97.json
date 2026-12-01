@@ -1,0 +1,78 @@
+{
+  "text_hash": "82534c6fb9402e97748e289441c985e184d9f70d76f03c38f88788af2bbbaa5a",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 8046,
+    "response_hash": "04e0f996efb84ebc2cee9b132fc4219f43f1dcd0bdd1cc03c645816ad2b02568"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "dashboard-ingress-policy"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "dashboard"
+        },
+        "direction": "ingress",
+        "rules": [
+          {
+            "effect": "allow",
+            "destination": {
+              "cidr": "192.0.2.0/24"
+            },
+            "protocols": [
+              "tcp"
+            ],
+            "ports": [
+              9443
+            ]
+          }
+        ],
+        "defaultAction": "deny",
+        "mode": "audit"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "dashboard"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "tráfico entrante"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "permitir"
+      },
+      {
+        "path": "spec.rules[0].destination.cidr",
+        "quote": "192.0.2.0/24"
+      },
+      {
+        "path": "spec.rules[0].protocols[0]",
+        "quote": "TCP"
+      },
+      {
+        "path": "spec.rules[0].ports[0]",
+        "quote": "9443"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Bloquear el resto del tráfico entrante"
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

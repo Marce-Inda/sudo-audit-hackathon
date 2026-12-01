@@ -1,0 +1,24 @@
+{
+  "apiVersion": "policy.example/v1",
+  "kind": "NetworkPolicy",
+  "metadata": {
+    "name": "bad-cidr"
+  },
+  "spec": {
+    "subject": {
+      "type": "cgroup",
+      "name": "x"
+    },
+    "direction": "egress",
+    "rules": [
+      {
+        "effect": "allow",
+        "destination": {
+          "cidr": "999.1.2.3/99"
+        }
+      }
+    ],
+    "defaultAction": "deny",
+    "mode": "audit"
+  }
+}

@@ -1,0 +1,13 @@
+subject,destination,port,protocol,hostname
+payments,10.10.1.20,443,tcp,
+payments,10.20.5.10,5432,tcp,
+payments,10.0.0.53,53,udp,
+payments,8.8.8.8,443,tcp,
+payments,192.0.2.10,443,tcp,api.stripe.com
+payments,10.30.1.15,443,tcp,
+payments,1.1.1.1,53,udp,
+payments,10.0.0.10,5432,tcp,
+payments,169.254.169.254,80,tcp,
+payments,10.50.0.8,443,tcp,
+payments,192.0.2.20,443,tcp,api.github.com
+payments,10.0.0.20,443,tcp,

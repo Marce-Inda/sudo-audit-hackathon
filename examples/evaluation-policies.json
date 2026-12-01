@@ -1,0 +1,73 @@
+[
+  {
+    "id": "01-port-restriction",
+    "text": "Permitir que los contenedores de inventory usen 10.20.0.0/16 por TCP 8443 en salida. Bloquear el resto del tráfico saliente.",
+    "subject": "inventory",
+    "checks": {"10.20.1.8:8443/tcp": "allow", "10.20.1.8:443/tcp": "deny", "10.21.1.8:8443/tcp": "deny"}
+  },
+  {
+    "id": "02-negation",
+    "text": "Los contenedores de notifications no pueden usar 192.0.2.0/24 por TCP 443 en salida. Permitir el resto del tráfico saliente.",
+    "subject": "notifications",
+    "checks": {"192.0.2.10:443/tcp": "deny", "192.0.2.10:80/tcp": "allow", "198.51.100.10:443/tcp": "allow"}
+  },
+  {
+    "id": "03-network-exception",
+    "text": "Para los contenedores de reports, permitir la salida a 203.0.113.0/24 por TCP 443. Bloquear todo otro tráfico saliente.",
+    "subject": "reports",
+    "checks": {"203.0.113.1:443/tcp": "allow", "203.0.113.254:443/udp": "deny", "203.0.114.1:443/tcp": "deny"}
+  },
+  {
+    "id": "04-destination-port-pairs",
+    "text": "Para los contenedores de billing, permitir tráfico saliente a 10.30.0.0/16 por TCP 5432 y a 10.40.0.0/16 por TCP 443. Bloquear todo otro tráfico saliente.",
+    "subject": "billing",
+    "checks": {"10.30.1.1:5432/tcp": "allow", "10.40.1.1:443/tcp": "allow", "10.30.1.1:443/tcp": "deny", "10.40.1.1:5432/tcp": "deny"}
+  },
+  {
+    "id": "05-udp-protocol",
+    "text": "Los contenedores de metrics pueden usar 198.51.100.0/24 por UDP 8125 en salida. Bloquear todo otro tráfico saliente.",
+    "subject": "metrics",
+    "checks": {"198.51.100.10:8125/udp": "allow", "198.51.100.10:8125/tcp": "deny", "198.51.100.10:53/udp": "deny"}
+  },
+  {
+    "id": "06-explicit-priority",
+    "text": "Para los contenedores de ledger en salida, permitir 10.0.0.0/8 por TCP 443 con prioridad 10 y bloquear 10.99.0.0/16 por TCP 443 con prioridad 20. Bloquear todo otro tráfico saliente.",
+    "subject": "ledger",
+    "checks": {"10.1.1.1:443/tcp": "allow", "10.99.1.1:443/tcp": "deny", "192.0.2.1:443/tcp": "deny"}
+  },
+  {
+    "id": "07-ingress-traffic",
+    "text": "Para los contenedores de dashboard, permitir tráfico entrante desde 192.0.2.0/24 por TCP 9443. Bloquear el resto del tráfico entrante.",
+    "subject": "dashboard",
+    "direction": "ingress",
+    "checks": {"192.0.2.8:9443/tcp": "allow", "203.0.113.8:9443/tcp": "deny", "192.0.2.8:443/tcp": "deny"}
+  },
+  {
+    "id": "08-single-host",
+    "text": "Los contenedores de backup pueden usar 203.0.113.7/32 por TCP 22 y 443 en salida. Bloquear todo otro tráfico saliente.",
+    "subject": "backup",
+    "checks": {"203.0.113.7:22/tcp": "allow", "203.0.113.7:443/tcp": "allow", "203.0.113.8:443/tcp": "deny", "203.0.113.7:80/tcp": "deny"}
+  },
+  {
+    "id": "09-explicit-mode",
+    "text": "Para los contenedores de shipping, permitir tráfico saliente a 10.5.0.0/16 por TCP 443. Bloquear todo otro tráfico saliente. Modo enforce.",
+    "subject": "shipping",
+    "mode": "enforce",
+    "checks": {"10.5.1.10:443/tcp": "allow", "10.6.1.10:443/tcp": "deny"}
+  },
+  {
+    "id": "10-internal-networks",
+    "text": "Para los contenedores de search, permitir tráfico saliente a redes internas por TCP 443. Bloquear todo otro tráfico saliente.",
+    "clarification": "redes internas"
+  },
+  {
+    "id": "11-approved-destinations",
+    "text": "Permitir que los contenedores de exports usen destinos autorizados por TCP 443 en salida. Bloquear todo otro tráfico saliente.",
+    "clarification": "destinos autorizados"
+  },
+  {
+    "id": "12-secure-networks",
+    "text": "Los contenedores de catalog pueden usar redes seguras por UDP 53 en salida. Bloquear todo otro tráfico saliente.",
+    "clarification": "redes seguras"
+  }
+]

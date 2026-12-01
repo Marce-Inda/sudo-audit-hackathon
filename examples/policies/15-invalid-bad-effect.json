@@ -1,0 +1,21 @@
+{
+  "apiVersion": "policy.example/v1",
+  "kind": "NetworkPolicy",
+  "metadata": {
+    "name": "bad-effect"
+  },
+  "spec": {
+    "subject": {
+      "type": "cgroup",
+      "name": "x"
+    },
+    "direction": "egress",
+    "rules": [
+      {
+        "effect": "drop"
+      }
+    ],
+    "defaultAction": "deny",
+    "mode": "audit"
+  }
+}

@@ -1,0 +1,204 @@
+from __future__ import annotations
+
+import argparse
+from getpass import getuser
+from pathlib import Path
+from uuid import uuid4
+
+from .api import PolicyRejected, decide
+from .audit import append_event
+from .explain import explain_decision, explain_policy
+from .impact import load_traffic, simulate_impact
+from .interpreter import GeminiInterpreter
+from .recorder import text_key
+from .versioning import policy_version
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Sudo Audit: validate and simulate a network policy",
+    )
+    parser.add_argument("text", nargs="*", help="Policy text")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--replay", action="store_true", help="Replay recorded responses offline")
+    source.add_argument("--record", action="store_true", help="Save Gemini responses")
+    parser.add_argument("--recordings", type=Path, default=Path("examples/recordings"))
+    parser.add_argument("--check", action="append", default=[], help="Connection check: IP:PORT/PROTOCOL")
+    parser.add_argument("--traffic", type=Path, default=Path("examples/traffic/payments-observed.csv"))
+    parser.add_argument("--yes", action="store_true", help="Approve automatically for a demo")
+    parser.add_argument("--approver", help="Reviewer name (defaults to the local user)")
+    parser.add_argument("--audit-log", type=Path, default=Path("audit.jsonl"))
+    return parser
+
+
+def parse_check(value: str) -> dict:
+    destination, protocol = value.rsplit("/", 1)
+    ip, port = destination.rsplit(":", 1)
+    if ip.startswith("[") and ip.endswith("]"):
+        ip = ip[1:-1]
+    return {"ip": ip, "port": int(port), "protocol": protocol.lower()}
+
+
+def _interpret(interpreter: GeminiInterpreter, text: str, audit) -> tuple[dict | None, int]:
+    answers = {}
+    for round_index in range(6):
+        try:
+            result, issues = interpreter.interpret(text, answers)
+        except (RuntimeError, ValueError, OSError) as exc:
+            print(f"\n[2] Interpretation unavailable · {exc}")
+            audit("interpretation_unavailable", error=str(exc), answers=answers)
+            return None, 1
+
+        metadata = interpreter.metadata
+        timing = f" · {metadata['latency_ms']} ms" if "latency_ms" in metadata else ""
+        source = "recorded response" if interpreter.replay_directory is not None else "live response"
+        print(f"\n[2] Interpretation · {metadata['model']} · {source}{timing} · {result['status']}")
+        for item in result["evidence"]:
+            print(f"    {item['path']} · «{item['quote']}»")
+        print("\n[3] Validation")
+        codes = {issue.code for issue in issues}
+        for issue in issues:
+            print(f"    {issue.code} · {issue.path} · {issue.message}")
+        audit(
+            "interpretation",
+            answers=answers,
+            input_hash=text_key(text, answers),
+            status=result["status"],
+            issues=[issue.to_dict() for issue in issues],
+            evidence=result["evidence"],
+            **metadata,
+        )
+
+        if not issues:
+            print("    Schema, conflicts, evidence, and ambiguity checks passed")
+            return result, 0
+        if codes != {"NEEDS_CLARIFICATION"}:
+            if "REVIEW_REQUIRED" in codes:
+                print("    Review the policy wording and clarify its restrictions before retrying.")
+            print("    REJECTED")
+            return None, 3
+        if round_index == 5 or not result["clarifications"]:
+            audit("clarification_incomplete")
+            return None, 3
+        for item in result["clarifications"]:
+            try:
+                answer = input(f"    {item['question']} ").strip()
+            except EOFError:
+                answer = ""
+            if not answer:
+                audit("clarification_cancelled", term=item["term"])
+                return None, 3
+            answers[item["term"].casefold()] = answer
+    return None, 3
+
+
+def _preview(policy: dict, evidence: list[dict], args) -> tuple[list[dict], dict]:
+    checks = []
+    print("\n[5] Simulation")
+    for value in args.check:
+        try:
+            request = parse_check(value)
+            decision = decide(policy, request)
+        except ValueError as exc:
+            raise ValueError(f"Invalid connection “{value}”. Use IP:PORT/PROTOCOL ({exc})") from exc
+        print(f"    {value} → {explain_decision(decision, evidence)}")
+        checks.append({**decision, "request": request})
+
+    print("\n[6] Impact on sample traffic")
+    impact = simulate_impact(policy, load_traffic(args.traffic))
+    counts = impact["counts"]
+    total = sum(counts.values())
+    print(f"    {counts['allowed']} of {total} connections allowed")
+    print(f"    {counts['blocked']} would be blocked · {counts['registered']} would be logged in audit mode")
+    if counts["unresolved"]:
+        print(f"    {counts['unresolved']} connections not evaluated")
+    if not total:
+        print("    The CSV has no connections for this workload and direction.")
+    for connection in sorted(impact["connections"], key=lambda item: "hostname" not in item):
+        if connection["impact"] == "allowed":
+            continue
+        destination = connection["destination"]
+        if connection.get("hostname"):
+            destination = f"{connection['hostname']} ({destination})"
+        explanation = explain_decision(connection, evidence, mode=policy["spec"]["mode"])
+        print(f"    {destination} · {connection['port']}/{connection['protocol']} → {explanation}")
+    return checks, impact
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    text = " ".join(args.text).strip()
+    if not text:
+        print("No policy text was provided.")
+        return 2
+
+    run_id = uuid4().hex
+
+    def audit(event, **fields):
+        return append_event(args.audit_log, {
+            "event": event, "run_id": run_id, "source_text_hash": text_key(text), **fields,
+        })
+
+    try:
+        return _run(args, text, audit)
+    except (OSError, ValueError) as exc:
+        print(f"Could not complete the review · {exc}")
+        return 1
+
+
+def _run(args, text: str, audit) -> int:
+    print("\n[1] Original policy")
+    print(text)
+    audit("policy_submitted", source_text=text, replay=args.replay)
+    interpreter = GeminiInterpreter(
+        replay_directory=args.recordings if args.replay else None,
+        record_directory=args.recordings if args.record else None,
+    )
+    result, status = _interpret(interpreter, text, audit)
+    if result is None:
+        return status
+
+    policy = result["policy"]
+    print("\n[4] Proposed policy")
+    for line in explain_policy(policy):
+        print(f"    {line}")
+
+    try:
+        checks, impact = _preview(policy, result["evidence"], args)
+    except (ValueError, OSError, PolicyRejected) as exc:
+        print(f"    Simulation incomplete · {exc}")
+        audit("simulation_failed", error=str(exc))
+        return 2
+    preview = audit(
+        "policy_simulated",
+        policy=policy,
+        policy_version=policy_version(policy),
+        response_hash=interpreter.metadata["response_hash"],
+        model=interpreter.metadata["model"],
+        checks=checks,
+        impact=impact,
+    )
+
+    print("\n[7] Review decision")
+    approved = args.yes
+    if not args.yes:
+        try:
+            approved = input("    Approve this policy? [y/N] ").strip().lower() in ("y", "yes", "s", "si", "sí")
+        except EOFError:
+            approved = False
+    event = audit(
+        "policy_approved" if approved else "approval_rejected",
+        approver=args.approver or getuser(),
+        approval_method="automatic" if args.yes else "interactive",
+        policy_version=preview["policy_version"],
+        simulation_hash=preview["hash"],
+    )
+    print("    Approved" if approved else "    Rejected")
+    print("\n[8] Audit log")
+    print(f"    File · {args.audit_log}")
+    print(f"    Final hash · {event['hash']}")
+    return 0 if approved else 5
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,27 @@
+{
+  "apiVersion": "policy.example/v1",
+  "kind": "NetworkPolicy",
+  "metadata": {
+    "name": "default-deny"
+  },
+  "spec": {
+    "subject": {
+      "type": "cgroup",
+      "name": "frontend"
+    },
+    "direction": "egress",
+    "rules": [
+      {
+        "effect": "allow",
+        "destination": {
+          "cidr": "10.0.0.0/8"
+        },
+        "protocols": [
+          "tcp"
+        ]
+      }
+    ],
+    "defaultAction": "deny",
+    "mode": "enforce"
+  }
+}

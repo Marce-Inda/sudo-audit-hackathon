@@ -1,0 +1,29 @@
+{
+  "apiVersion": "policy.example/v1",
+  "kind": "NetworkPolicy",
+  "metadata": {
+    "name": "ports-list"
+  },
+  "spec": {
+    "subject": {
+      "type": "cgroup",
+      "name": "cache"
+    },
+    "direction": "egress",
+    "rules": [
+      {
+        "effect": "allow",
+        "protocols": [
+          "tcp"
+        ],
+        "ports": [
+          53,
+          6379,
+          9090
+        ]
+      }
+    ],
+    "defaultAction": "deny",
+    "mode": "audit"
+  }
+}

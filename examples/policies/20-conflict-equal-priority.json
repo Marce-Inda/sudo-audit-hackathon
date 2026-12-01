@@ -1,0 +1,38 @@
+{
+  "apiVersion": "policy.example/v1",
+  "kind": "NetworkPolicy",
+  "metadata": {
+    "name": "conflict-5"
+  },
+  "spec": {
+    "subject": {
+      "type": "cgroup",
+      "name": "x"
+    },
+    "direction": "egress",
+    "rules": [
+      {
+        "effect": "allow",
+        "priority": 7,
+        "destination": {
+          "cidr": "10.1.0.0/16"
+        },
+        "protocols": [
+          "udp"
+        ]
+      },
+      {
+        "effect": "deny",
+        "priority": 7,
+        "destination": {
+          "cidr": "10.1.0.0/16"
+        },
+        "protocols": [
+          "udp"
+        ]
+      }
+    ],
+    "defaultAction": "deny",
+    "mode": "enforce"
+  }
+}

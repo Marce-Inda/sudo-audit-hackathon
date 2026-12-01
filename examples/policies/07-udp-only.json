@@ -1,0 +1,27 @@
+{
+  "apiVersion": "policy.example/v1",
+  "kind": "NetworkPolicy",
+  "metadata": {
+    "name": "udp-only"
+  },
+  "spec": {
+    "subject": {
+      "type": "cgroup",
+      "name": "resolver"
+    },
+    "direction": "egress",
+    "rules": [
+      {
+        "effect": "allow",
+        "protocols": [
+          "udp"
+        ],
+        "ports": [
+          53
+        ]
+      }
+    ],
+    "defaultAction": "deny",
+    "mode": "enforce"
+  }
+}
