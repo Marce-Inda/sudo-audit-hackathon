@@ -4,13 +4,13 @@
 
 A platform team wants to restrict outbound traffic from its payments service to a private network. In the demo, Sudo Audit shows that the proposed policy would also block a sample Stripe connection. The reviewer can see the affected connection, the default-deny decision, and the sentence that supports it.
 
-[Review a proposed change](#review-a-proposed-change) · [Run the basic demo](#run-the-demo) · [See the evaluation results](#evaluation)
+[Review a proposed change](#review-a-proposed-change) · [Export a review report](#share-the-review-in-a-pull-request) · [See the evaluation results](#evaluation)
 
 ## What makes it different
 
 - **Trace a decision back to the policy.** Gemini turns Spanish policy text into a structured proposal with source quotes. A Python simulator evaluates connections and shows the matched rule or default action alongside the supporting quote.
 - **Resolve uncertainty before simulation.** When the policy says “trusted networks,” Sudo Audit asks for the network range. Validation also checks for conflicts, unsupported values, and missing explicit restrictions.
-- **Check for regressions before approval.** Compare the current policy with the proposal and check independently defined connectivity requirements. A failed requirement blocks approval. The audit log links the outcome to the comparison.
+- **Check for regressions before approval.** A failed connectivity requirement blocks approval. Export the before-and-after decisions, source evidence, and audit references as a Markdown report for a pull request.
 
 ## Review a proposed change
 
@@ -29,11 +29,15 @@ For another review, pass the current PolicyIR JSON with `--baseline` and supply 
 
 ### Share the review in a pull request
 
-Run the demo with `--report-dir` to export the blocked and corrected reviews as separate Markdown files:
+Run the demo with `--report-dir` to export the blocked and corrected reviews as separate Markdown files.
 
 ```bash
-python3 -m demo.replay_change --report-dir "$(mktemp -d)"
+report_dir="$(mktemp -d)"
+python3 -m demo.replay_change --report-dir "$report_dir"
+ls "$report_dir"
 ```
+
+`payments-regression.md` identifies the requirement that stopped approval. `payments-corrected.md` records that the Stripe connection stays allowed and the unrelated external connection would be blocked. Copy the report into a pull request to share the decision with reviewers.
 
 For your own review, add `--report PATH` to the CLI command that uses `--baseline`. The report records the approval outcome, policy versions, required connectivity, proposed evidence, changes in sampled traffic, and hashes that point to the audit log. Choose a new output path for each review. Check the included source quotes before sharing a report outside your team.
 
