@@ -1,0 +1,115 @@
+{
+  "text_hash": "378ca004ab1c6e0c69e3fab9cae4eef3e553f22eef7e80b48fe855dab68b6cbe",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 24199,
+    "response_hash": "a5796fbcddd1b917fcb4f5f38966656e2b64fd1209d36c715036eee56724b3a5"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "payments"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "payments"
+        },
+        "direction": "egress",
+        "rules": [
+          {
+            "effect": "allow",
+            "destination": {
+              "cidr": "10.0.0.0/8"
+            },
+            "protocols": [
+              "tcp"
+            ],
+            "ports": [
+              443,
+              5432
+            ]
+          },
+          {
+            "effect": "allow",
+            "destination": {
+              "cidr": "192.0.2.10/32"
+            },
+            "protocols": [
+              "tcp"
+            ],
+            "ports": [
+              443
+            ]
+          }
+        ],
+        "defaultAction": "deny",
+        "mode": "enforce"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "payments"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "saliente"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "solo pueden usar"
+      },
+      {
+        "path": "spec.rules[0].destination.cidr",
+        "quote": "10.0.0.0/8"
+      },
+      {
+        "path": "spec.rules[0].protocols[0]",
+        "quote": "TCP"
+      },
+      {
+        "path": "spec.rules[0].ports[0]",
+        "quote": "443"
+      },
+      {
+        "path": "spec.rules[0].ports[1]",
+        "quote": "5432"
+      },
+      {
+        "path": "spec.rules[1].effect",
+        "quote": "solo pueden usar"
+      },
+      {
+        "path": "spec.rules[1].destination.cidr",
+        "quote": "192.0.2.10/32"
+      },
+      {
+        "path": "spec.rules[1].protocols[0]",
+        "quote": "TCP"
+      },
+      {
+        "path": "spec.rules[1].ports[0]",
+        "quote": "443"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Bloquear todo otro tráfico saliente."
+      },
+      {
+        "path": "spec.mode",
+        "quote": "Modo enforce."
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

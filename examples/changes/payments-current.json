@@ -1,0 +1,12 @@
+{
+  "apiVersion": "policy.example/v1",
+  "kind": "NetworkPolicy",
+  "metadata": {"name": "payments-current"},
+  "spec": {
+    "subject": {"type": "cgroup", "name": "payments"},
+    "direction": "egress",
+    "mode": "enforce",
+    "defaultAction": "allow",
+    "rules": []
+  }
+}

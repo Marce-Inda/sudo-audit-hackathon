@@ -1,0 +1,22 @@
+[
+  {
+    "id": "payments-provider",
+    "description": "Keep the synthetic Stripe connection available.",
+    "subject": "payments",
+    "direction": "egress",
+    "destination": "192.0.2.10",
+    "port": 443,
+    "protocol": "tcp",
+    "expected": "allow"
+  },
+  {
+    "id": "restrict-external-https",
+    "description": "Block the unrelated external HTTPS connection.",
+    "subject": "payments",
+    "direction": "egress",
+    "destination": "8.8.8.8",
+    "port": 443,
+    "protocol": "tcp",
+    "expected": "deny"
+  }
+]

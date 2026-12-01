@@ -4,13 +4,28 @@
 
 A platform team wants to restrict outbound traffic from its payments service to a private network. In the demo, Sudo Audit shows that the proposed policy would also block a sample Stripe connection. The reviewer can see the affected connection, the default-deny decision, and the sentence that supports it.
 
-[Run the offline demo](#run-the-demo) · [See the evaluation results](#evaluation)
+[Review a proposed change](#review-a-proposed-change) · [Run the basic demo](#run-the-demo) · [See the evaluation results](#evaluation)
 
 ## What makes it different
 
 - **Trace a decision back to the policy.** Gemini turns Spanish policy text into a structured proposal with source quotes. A Python simulator evaluates connections and shows the matched rule or default action alongside the supporting quote.
 - **Resolve uncertainty before simulation.** When the policy says “trusted networks,” Sudo Audit asks for the network range. Validation also checks for conflicts, unsupported values, and missing explicit restrictions.
-- **Review the impact before approval.** The reviewer sees which connections would be affected and can approve or decline. The audit log links that decision to the simulation they reviewed.
+- **Check for regressions before approval.** Compare the current policy with the proposal and check independently defined connectivity requirements. A failed requirement blocks approval. The audit log links the outcome to the comparison.
+
+## Review a proposed change
+
+Use Linux with Python 3.10 or later. On Windows, run the demo in Linux through WSL. From the repository root, run:
+
+```bash
+python3 -m demo.replay_change
+```
+
+1. The first proposal restricts outbound payments traffic to the private network. The tool reports six newly denied sample connections. It flags the required Stripe connection and blocks approval.
+2. The corrected proposal adds an exception for the sample Stripe endpoint on TCP port 443. It keeps Stripe allowed while denying unrelated external HTTPS. Both requirements pass. Enter `y` to record approval.
+
+Both proposals replay real Gemini responses locally. The [baseline](examples/changes/payments-current.json), [requirements](examples/changes/payments-requirements.json), and traffic are synthetic. The baseline represents the current policy within the example. The audit log records both policy versions, the changes, the requirement results, and the review decision.
+
+For another review, pass the current PolicyIR JSON with `--baseline` and supply a separate requirements file with `--requirements`. Each requirement names a workload, direction, destination IP, port, protocol, and expected `allow` or `deny` action. Requirements are checked even when a connection is absent from the traffic sample. The expected action is checked in both simulation modes. In `audit` mode, a denial would only be logged. A failed requirement returns exit code `6`, including when `--yes` is set.
 
 ## Run the demo
 

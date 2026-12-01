@@ -71,14 +71,14 @@ class CliTests(unittest.TestCase):
         self.recordings = Path(directory.name) / "recordings"
         self.audit_log = Path(directory.name) / "audit.jsonl"
 
-    def run_cli(self, text, flag, answers=()):
+    def run_cli(self, text, flag, answers=(), options=()):
         output = io.StringIO()
         with patch("sys.stdin", io.StringIO("\n".join(answers) + "\n")), redirect_stdout(output):
             status = main([
                 flag, "--recordings", str(self.recordings), "--audit-log", str(self.audit_log),
                 "--approver", "demo-reviewer", "--traffic",
                 str(ROOT / "examples" / "traffic" / "payments-observed.csv"),
-                "--check", "10.0.0.25:443/tcp", "--check", "8.8.8.8:443/tcp", text,
+                "--check", "10.0.0.25:443/tcp", "--check", "8.8.8.8:443/tcp", *options, text,
             ])
         return status, output.getvalue()
 
@@ -209,6 +209,25 @@ class CliTests(unittest.TestCase):
         self.assertIn("NEEDS_CLARIFICATION", output)
         self.assertIn("REVIEW_REQUIRED", output)
         self.assertNotIn("[5] Simulation", output)
+
+    def test_required_connection_blocks_approval_even_with_yes(self):
+        changes = ROOT / "examples" / "changes"
+        options = (
+            "--baseline", str(changes / "payments-current.json"),
+            "--requirements", str(changes / "payments-requirements.json"), "--yes",
+        )
+        with patch("policyir.interpreter.GeminiInterpreter._call_gemini", return_value=model_proposal()):
+            status, output = self.run_cli(PRECISE, "--record", options=options)
+        self.assertEqual(status, 6, output)
+        self.assertIn("REGRESSION · payments-provider", output)
+        self.assertIn("Approval blocked", output)
+        self.assertNotIn("Approve this policy?", output)
+        simulation, outcome = self.events()[-2:]
+        self.assertEqual(outcome["event"], "approval_blocked")
+        self.assertEqual(outcome["failed_requirements"], ["payments-provider"])
+        self.assertEqual(outcome["simulation_hash"], simulation["hash"])
+        self.assertEqual(simulation["comparison"]["requirements"][0]["after"]["decision"], "deny")
+        self.assertEqual(verify_audit_log(self.audit_log), outcome["hash"])
 
 
 if __name__ == "__main__":

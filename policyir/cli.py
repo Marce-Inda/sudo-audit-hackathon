@@ -5,12 +5,13 @@ from getpass import getuser
 from pathlib import Path
 from uuid import uuid4
 
-from .api import PolicyRejected, decide
+from .api import PolicyRejected, decide, load_and_validate
 from .audit import append_event
 from .explain import explain_decision, explain_policy
 from .impact import load_traffic, simulate_impact
 from .interpreter import GeminiInterpreter
 from .recorder import text_key
+from .review import compare_policies, load_requirements
 from .versioning import policy_version
 
 
@@ -25,6 +26,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--recordings", type=Path, default=Path("examples/recordings"))
     parser.add_argument("--check", action="append", default=[], help="Connection check: IP:PORT/PROTOCOL")
     parser.add_argument("--traffic", type=Path, default=Path("examples/traffic/payments-observed.csv"))
+    parser.add_argument("--baseline", type=Path, help="Compare with the current PolicyIR JSON")
+    parser.add_argument("--requirements", type=Path, help="Check required allow or deny decisions (uses --baseline)")
     parser.add_argument("--yes", action="store_true", help="Approve automatically for a demo")
     parser.add_argument("--approver", help="Reviewer name (defaults to the local user)")
     parser.add_argument("--audit-log", type=Path, default=Path("audit.jsonl"))
@@ -92,7 +95,46 @@ def _interpret(interpreter: GeminiInterpreter, text: str, audit) -> tuple[dict |
     return None, 3
 
 
-def _preview(policy: dict, evidence: list[dict], args) -> tuple[list[dict], dict]:
+def _print_comparison(comparison: dict, evidence: list[dict]) -> None:
+    counts = comparison["counts"]
+    before_mode = comparison["baseline_mode"]
+    after_mode = comparison["proposed_mode"]
+    print("\n[6a] Changes from baseline")
+    print(f"    Simulation mode: {before_mode} → {after_mode}")
+    print(
+        f"    {counts['newly_denied']} newly denied · {counts['newly_allowed']} newly allowed"
+        f" · {counts['mode_changed']} mode-only changes · {counts['unchanged']} unchanged"
+        f" · {counts['unresolved']} not evaluated"
+    )
+    for change in comparison["changes"]:
+        previous, current = change["before"], change["after"]
+        name = f"{current['hostname']} ({current['destination']})" if "hostname" in current else current["destination"]
+        outcome = explain_decision(current, evidence, mode=after_mode)
+        print(
+            f"    {name} · {current['port']}/{current['protocol']}"
+            f" · {previous['impact']} → {current['impact']} · {outcome}"
+        )
+    if comparison["requirements"]:
+        print("\n[6b] Required connectivity")
+    for item in comparison["requirements"]:
+        requirement = item["requirement"]
+        print(f"    {item['status'].upper().replace('_', ' ')} · {requirement['id']} · {requirement['description']}")
+        before, after = item["before"], item["after"]
+        print(
+            f"      {requirement['destination']} · {requirement['port']}/{requirement['protocol']}"
+            f" · expected {requirement['expected']} · {before['decision']} → {after['decision']}"
+        )
+        print(f"      {explain_decision(after, evidence, mode=after_mode)}")
+        if "rule_index" in after["reason"]:
+            scope = f"spec.rules[{after['reason']['rule_index']}].destination."
+            quotes = list(dict.fromkeys(item["quote"] for item in evidence if item["path"].startswith(scope)))
+            if quotes:
+                print("      Destination evidence · " + " · ".join(f"«{quote}»" for quote in quotes))
+
+
+def _preview(
+    policy: dict, evidence: list[dict], args, baseline: dict | None, requirements: list[dict],
+) -> tuple[list[dict], dict, dict | None]:
     checks = []
     print("\n[5] Simulation")
     for value in args.check:
@@ -105,7 +147,12 @@ def _preview(policy: dict, evidence: list[dict], args) -> tuple[list[dict], dict
         checks.append({**decision, "request": request})
 
     print("\n[6] Impact on sample traffic")
-    impact = simulate_impact(policy, load_traffic(args.traffic))
+    traffic = load_traffic(args.traffic)
+    comparison = None
+    if baseline is None:
+        impact = simulate_impact(policy, traffic)
+    else:
+        impact, comparison = compare_policies(baseline, policy, traffic, requirements)
     counts = impact["counts"]
     total = sum(counts.values())
     print(f"    {counts['allowed']} of {total} connections allowed")
@@ -114,6 +161,9 @@ def _preview(policy: dict, evidence: list[dict], args) -> tuple[list[dict], dict
         print(f"    {counts['unresolved']} connections not evaluated")
     if not total:
         print("    The CSV has no connections for this workload and direction.")
+    if comparison is not None:
+        _print_comparison(comparison, evidence)
+        return checks, impact, comparison
     for connection in sorted(impact["connections"], key=lambda item: "hostname" not in item):
         if connection["impact"] == "allowed":
             continue
@@ -122,11 +172,14 @@ def _preview(policy: dict, evidence: list[dict], args) -> tuple[list[dict], dict
             destination = f"{connection['hostname']} ({destination})"
         explanation = explain_decision(connection, evidence, mode=policy["spec"]["mode"])
         print(f"    {destination} · {connection['port']}/{connection['protocol']} → {explanation}")
-    return checks, impact
+    return checks, impact, comparison
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.requirements and not args.baseline:
+        print("--requirements requires --baseline.")
+        return 2
     text = " ".join(args.text).strip()
     if not text:
         print("No policy text was provided.")
@@ -150,6 +203,13 @@ def _run(args, text: str, audit) -> int:
     print("\n[1] Original policy")
     print(text)
     audit("policy_submitted", source_text=text, replay=args.replay)
+    try:
+        baseline = load_and_validate(args.baseline) if args.baseline else None
+        requirements = load_requirements(args.requirements) if args.requirements else []
+    except (ValueError, OSError, PolicyRejected) as exc:
+        print(f"    Invalid review input · {exc}")
+        audit("simulation_failed", error=str(exc))
+        return 2
     interpreter = GeminiInterpreter(
         replay_directory=args.recordings if args.replay else None,
         record_directory=args.recordings if args.record else None,
@@ -164,7 +224,7 @@ def _run(args, text: str, audit) -> int:
         print(f"    {line}")
 
     try:
-        checks, impact = _preview(policy, result["evidence"], args)
+        checks, impact, comparison = _preview(policy, result["evidence"], args, baseline, requirements)
     except (ValueError, OSError, PolicyRejected) as exc:
         print(f"    Simulation incomplete · {exc}")
         audit("simulation_failed", error=str(exc))
@@ -177,9 +237,21 @@ def _run(args, text: str, audit) -> int:
         model=interpreter.metadata["model"],
         checks=checks,
         impact=impact,
+        **({"comparison": comparison} if comparison is not None else {}),
     )
 
     print("\n[7] Review decision")
+    if comparison is not None and comparison["failed_requirements"]:
+        print("    Approval blocked · required connectivity did not pass.")
+        event = audit(
+            "approval_blocked",
+            failed_requirements=comparison["failed_requirements"],
+            policy_version=preview["policy_version"],
+            simulation_hash=preview["hash"],
+        )
+        _print_audit(args.audit_log, event)
+        return 6
+
     approved = args.yes
     if not args.yes:
         try:
@@ -194,10 +266,14 @@ def _run(args, text: str, audit) -> int:
         simulation_hash=preview["hash"],
     )
     print("    Approved" if approved else "    Rejected")
-    print("\n[8] Audit log")
-    print(f"    File · {args.audit_log}")
-    print(f"    Final hash · {event['hash']}")
+    _print_audit(args.audit_log, event)
     return 0 if approved else 5
+
+
+def _print_audit(path: Path, event: dict) -> None:
+    print("\n[8] Audit log")
+    print(f"    File · {path}")
+    print(f"    Final hash · {event['hash']}")
 
 
 if __name__ == "__main__":
