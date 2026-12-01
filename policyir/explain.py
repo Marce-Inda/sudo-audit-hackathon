@@ -48,3 +48,11 @@ def explain_decision(decision: dict, evidence: list[dict], *, mode: str | None =
     quotes = list(dict.fromkeys(item["quote"] for item in evidence if item["path"] == path))
     suffix = " ← " + " · ".join(f"«{quote}»" for quote in quotes) if quotes else ""
     return f"{outcome} · {label}{suffix}"
+
+
+def destination_evidence(decision: dict, evidence: list[dict]) -> list[str]:
+    index = decision["reason"].get("rule_index")
+    if index is None:
+        return []
+    scope = f"spec.rules[{index}].destination."
+    return list(dict.fromkeys(item["quote"] for item in evidence if item["path"].startswith(scope)))

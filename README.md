@@ -27,6 +27,16 @@ Both proposals replay real Gemini responses locally. The [baseline](examples/cha
 
 For another review, pass the current PolicyIR JSON with `--baseline` and supply a separate requirements file with `--requirements`. Each requirement names a workload, direction, destination IP, port, protocol, and expected `allow` or `deny` action. Requirements are checked even when a connection is absent from the traffic sample. The expected action is checked in both simulation modes. In `audit` mode, a denial would only be logged. A failed requirement returns exit code `6`, including when `--yes` is set.
 
+### Share the review in a pull request
+
+Run the demo with `--report-dir` to export the blocked and corrected reviews as separate Markdown files:
+
+```bash
+python3 -m demo.replay_change --report-dir "$(mktemp -d)"
+```
+
+For your own review, add `--report PATH` to the CLI command that uses `--baseline`. The report records the approval outcome, policy versions, required connectivity, proposed evidence, changes in sampled traffic, and hashes that point to the audit log. Choose a new output path for each review. Check the included source quotes before sharing a report outside your team.
+
 ## Run the demo
 
 Use Linux with Python 3.10 or later. On Windows, run the demo in Linux through WSL. From the repository root, run:

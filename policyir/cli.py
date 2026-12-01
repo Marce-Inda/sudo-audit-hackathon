@@ -7,10 +7,11 @@ from uuid import uuid4
 
 from .api import PolicyRejected, decide, load_and_validate
 from .audit import append_event
-from .explain import explain_decision, explain_policy
+from .explain import destination_evidence, explain_decision, explain_policy
 from .impact import load_traffic, simulate_impact
 from .interpreter import GeminiInterpreter
 from .recorder import text_key
+from .report import render_markdown, write_markdown
 from .review import compare_policies, load_requirements
 from .versioning import policy_version
 
@@ -28,6 +29,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--traffic", type=Path, default=Path("examples/traffic/payments-observed.csv"))
     parser.add_argument("--baseline", type=Path, help="Compare with the current PolicyIR JSON")
     parser.add_argument("--requirements", type=Path, help="Check required allow or deny decisions (uses --baseline)")
+    parser.add_argument("--report", type=Path, metavar="PATH", help="Write a new Markdown review report (uses --baseline)")
     parser.add_argument("--yes", action="store_true", help="Approve automatically for a demo")
     parser.add_argument("--approver", help="Reviewer name (defaults to the local user)")
     parser.add_argument("--audit-log", type=Path, default=Path("audit.jsonl"))
@@ -125,11 +127,9 @@ def _print_comparison(comparison: dict, evidence: list[dict]) -> None:
             f" · expected {requirement['expected']} · {before['decision']} → {after['decision']}"
         )
         print(f"      {explain_decision(after, evidence, mode=after_mode)}")
-        if "rule_index" in after["reason"]:
-            scope = f"spec.rules[{after['reason']['rule_index']}].destination."
-            quotes = list(dict.fromkeys(item["quote"] for item in evidence if item["path"].startswith(scope)))
-            if quotes:
-                print("      Destination evidence · " + " · ".join(f"«{quote}»" for quote in quotes))
+        quotes = destination_evidence(after, evidence)
+        if quotes:
+            print("      Destination evidence · " + " · ".join(f"«{quote}»" for quote in quotes))
 
 
 def _preview(
@@ -180,6 +180,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.requirements and not args.baseline:
         print("--requirements requires --baseline.")
         return 2
+    if args.report:
+        if not args.baseline:
+            print("--report requires --baseline.")
+            return 2
+        if args.report.exists() or args.report.is_symlink():
+            print(f"Report already exists · {args.report}")
+            return 2
+        if args.report.resolve() == args.audit_log.resolve():
+            print("--report and --audit-log require different paths.")
+            return 2
     text = " ".join(args.text).strip()
     if not text:
         print("No policy text was provided.")
@@ -249,25 +259,32 @@ def _run(args, text: str, audit) -> int:
             policy_version=preview["policy_version"],
             simulation_hash=preview["hash"],
         )
-        _print_audit(args.audit_log, event)
-        return 6
-
-    approved = args.yes
-    if not args.yes:
-        try:
-            approved = input("    Approve this policy? [y/N] ").strip().lower() in ("y", "yes", "s", "si", "sí")
-        except EOFError:
-            approved = False
-    event = audit(
-        "policy_approved" if approved else "approval_rejected",
-        approver=args.approver or getuser(),
-        approval_method="automatic" if args.yes else "interactive",
-        policy_version=preview["policy_version"],
-        simulation_hash=preview["hash"],
-    )
-    print("    Approved" if approved else "    Rejected")
+        status = 6
+    else:
+        approved = args.yes
+        if not args.yes:
+            try:
+                approved = input("    Approve this policy? [y/N] ").strip().lower() in ("y", "yes", "s", "si", "sí")
+            except EOFError:
+                approved = False
+        event = audit(
+            "policy_approved" if approved else "approval_rejected",
+            approver=args.approver or getuser(),
+            approval_method="automatic" if args.yes else "interactive",
+            policy_version=preview["policy_version"],
+            simulation_hash=preview["hash"],
+        )
+        print("    Approved" if approved else "    Rejected")
+        status = 0 if approved else 5
     _print_audit(args.audit_log, event)
-    return 0 if approved else 5
+    if args.report:
+        try:
+            write_markdown(args.report, render_markdown(preview, event, result["evidence"]))
+        except OSError as exc:
+            print(f"Could not write the Markdown report. The review decision is in the audit log. · {exc}")
+            return 1
+        print(f"    Markdown report · {args.report}")
+    return status
 
 
 def _print_audit(path: Path, event: dict) -> None:

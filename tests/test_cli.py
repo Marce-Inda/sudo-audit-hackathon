@@ -229,6 +229,19 @@ class CliTests(unittest.TestCase):
         self.assertEqual(simulation["comparison"]["requirements"][0]["after"]["decision"], "deny")
         self.assertEqual(verify_audit_log(self.audit_log), outcome["hash"])
 
+    def test_existing_report_is_preserved_before_review(self):
+        report = self.audit_log.with_name("report.md")
+        report.write_text("Previous report", encoding="utf-8")
+        with patch("policyir.interpreter.GeminiInterpreter._call_gemini") as model:
+            status, output = self.run_cli(PRECISE, "--record", options=(
+                "--baseline", str(ROOT / "examples" / "changes" / "payments-current.json"), "--report", str(report),
+            ))
+        model.assert_not_called()
+        self.assertEqual(status, 2, output)
+        self.assertIn("Report already exists", output)
+        self.assertEqual(report.read_text(encoding="utf-8"), "Previous report")
+        self.assertFalse(self.audit_log.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

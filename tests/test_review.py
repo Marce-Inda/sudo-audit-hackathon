@@ -11,6 +11,7 @@ from demo.replay_change import main as replay_change
 from policyir.api import load_and_validate
 from policyir.audit import verify_audit_log
 from policyir.impact import load_traffic
+from policyir.report import render_markdown
 from policyir.review import compare_policies, load_requirements
 
 
@@ -77,8 +78,10 @@ class ChangeReviewTests(unittest.TestCase):
     def test_offline_demo_blocks_regression_then_accepts_correction(self):
         with TemporaryDirectory() as directory:
             audit_log = Path(directory) / "audit.jsonl"
+            reports = Path(directory) / "reports"
             screen = io.StringIO()
-            with patch("sys.argv", ["replay_change", "--audit-log", str(audit_log)]), \
+            args = ["replay_change", "--audit-log", str(audit_log), "--report-dir", str(reports)]
+            with patch("sys.argv", args), \
                  patch("sys.stdin", io.StringIO("y\n")), redirect_stdout(screen):
                 status = replay_change()
             self.assertEqual(status, 0, screen.getvalue())
@@ -92,3 +95,33 @@ class ChangeReviewTests(unittest.TestCase):
             self.assertEqual(corrected["failed_requirements"], [])
             self.assertEqual(corrected["counts"]["newly_denied"], 5)
             self.assertEqual(verify_audit_log(audit_log), outcomes[-1]["hash"])
+            blocked = (reports / "payments-regression.md").read_text(encoding="utf-8")
+            approved = (reports / "payments-corrected.md").read_text(encoding="utf-8")
+            self.assertIn("**Outcome: Blocked**", blocked)
+            self.assertIn("| allow | deny | Regression |", blocked)
+            self.assertIn("«Bloquear todo otro tráfico saliente»", blocked)
+            self.assertIn("**Outcome: Approved**", approved)
+            self.assertIn("| allow | allow | Passed |", approved)
+            self.assertIn("«192.0.2.10/32»", approved)
+            for contents, outcome in zip((blocked, approved), outcomes):
+                self.assertIn(outcome["hash"], contents)
+                self.assertIn(outcome["simulation_hash"], contents)
+
+    def test_declined_review_still_writes_a_report(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            args = ["replay_change", "corrected", "--audit-log", str(root / "audit.jsonl"), "--report-dir", str(root)]
+            with patch("sys.argv", args), patch("sys.stdin", io.StringIO("\n")), redirect_stdout(io.StringIO()):
+                self.assertEqual(replay_change(), 5)
+            self.assertIn("**Outcome: Declined**", (root / "payments-corrected.md").read_text(encoding="utf-8"))
+
+    def test_report_escapes_text_inside_a_github_table(self):
+        self.requirements[0]["description"] = "@team | <img>\n[link](http://example.test)"
+        _, comparison = compare_policies(self.baseline, self.proposal, [], self.requirements)
+        report = render_markdown(
+            {"policy": self.proposal, "comparison": comparison, "policy_version": "proposal-version"},
+            {"event": "approval_blocked", "hash": "decision-hash", "simulation_hash": "simulation-hash"},
+            [{"path": "spec.defaultAction", "quote": "<b> | deny"}],
+        )
+        self.assertIn(r"&#64;team \| &lt;img&gt; \[link\]", report)
+        self.assertIn(r"«&lt;b&gt; \| deny»", report)
