@@ -4,7 +4,7 @@
 
 A platform team wants to restrict outbound traffic from its payments service to a private network. In the demo, Sudo Audit shows that the proposed policy would also block a sample Stripe connection. The reviewer can see the affected connection, the default-deny decision, and the sentence that supports it.
 
-[Try the web demo](#web-demo) · [Review a proposed change](#review-a-proposed-change) · [See the evaluation results](#evaluation)
+[Open the live demo](https://marce-inda.github.io/sudo-audit-hackathon/) · [Run locally](#run-the-web-demo-locally) · [See the evaluation results](#evaluation)
 
 ## What makes it different
 
@@ -14,13 +14,19 @@ A platform team wants to restrict outbound traffic from its payments service to 
 
 ## Web demo
 
+Open [the live review](https://marce-inda.github.io/sudo-audit-hackathon/) to see why the original proposal would block the sample Stripe connection. Select **Try corrected proposal**, review both connectivity requirements, then select **Approve in simulation**. Download the Markdown report and matching audit log from either completed review.
+
+The public demo runs in English without a sign-in or API key. It uses recorded Gemini responses and a synthetic traffic sample. Approving in the public replay reveals a prepared simulation record.
+
+### Run the web demo locally
+
 From the repository root, run:
 
 ```bash
 python3 -m demo.web_demo
 ```
 
-Open [the local demo](http://127.0.0.1:8000/) to see why the original proposal would block the sample Stripe connection. Select **Try corrected proposal**, review both connectivity requirements, then select **Approve in simulation**. Download the Markdown report and the matching audit log from either completed review.
+Open [the local demo](http://127.0.0.1:8000/). The local server creates a fresh audit record for each exported review.
 
 The web demo presents the sample policies, evidence, and reports in English. The interpreter was evaluated on the original Spanish text. The synthetic source fixtures and recorded responses preserve that wording so the results can be reproduced. The web demo runs locally with Python 3.10+ on Linux or WSL and needs no API key or third-party Python packages.
 
@@ -55,7 +61,7 @@ ls "$report_dir"
 
 For your own review, add `--report PATH` to the CLI command that uses `--baseline`. The report records the approval outcome, policy versions, required connectivity, proposed evidence, changes in sampled traffic, and hashes that point to the audit log. Choose a new output path for each review. Check the included source quotes before sharing a report outside your team.
 
-## Run the demo
+## Inspect the recorded interpreter
 
 Use Linux with Python 3.10 or later. On Windows, run the demo in Linux through WSL. From the repository root, run:
 
