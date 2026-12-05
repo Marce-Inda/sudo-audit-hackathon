@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from demo.web_demo import export_html, finish_review, load_reviews, review_preview
+from demo.web_demo import export_html, finish_review, load_lab_evidence, load_reviews, review_preview
 from policyir.audit import verify_audit_log
 
 
@@ -40,6 +40,17 @@ class WebDemoTests(unittest.TestCase):
         self.assertIn("Approve in simulation", page)
         self.assertNotIn("Bloquear todo otro tráfico saliente", page)
         self.assertNotIn("solo pueden usar", page)
+
+    def test_publishable_lab_evidence_exposes_actual_outcomes(self):
+        evidence = load_lab_evidence()
+        result = evidence["result"]
+        self.assertTrue(result["passed"])
+        self.assertEqual(result["checkout"], {
+            "baseline": "succeeded", "restricted": "failed", "corrected": "succeeded",
+        })
+        provider = [check for check in result["checks"] if check["service"] == "provider"]
+        self.assertEqual([check["observed"] for check in provider], ["allow", "deny", "allow"])
+        self.assertTrue(all(check["matched"] for check in result["checks"]))
 
     def check_export(self, export, outcome):
         self.assertIn(f"Outcome: {outcome}", export["report"])

@@ -4,7 +4,7 @@
 
 A platform team wants to restrict outbound traffic from its payments service to a private network. In the demo, Sudo Audit shows that the proposed policy would also block a sample Stripe connection. The reviewer can see the affected connection, the default-deny decision, and the sentence that supports it.
 
-[Open the live demo](https://marce-inda.github.io/sudo-audit-hackathon/) · [Run locally](#run-the-web-demo-locally) · [See the evaluation results](#evaluation)
+[Open the live demo](https://marce-inda.github.io/sudo-audit-hackathon/) · [Reproduce the Docker lab](#docker-lab) · [See the evaluation results](#evaluation)
 
 ## What makes it different
 
@@ -31,6 +31,27 @@ Open [the local demo](http://127.0.0.1:8000/). The local server creates a fresh 
 The web demo presents the sample policies, evidence, and reports in English. The interpreter was evaluated on the original Spanish text. The synthetic source fixtures and recorded responses preserve that wording so the results can be reproduced. The web demo runs locally with Python 3.10+ on Linux or WSL and needs no API key or third-party Python packages.
 
 To share a self-contained replay, run `python3 -m demo.web_demo --export-html sudo-audit-demo.html` and open the generated file in any browser. It includes both review states, reports, and audit logs, and the approval button replays a prepared demo decision.
+
+## Docker lab
+
+The [recorded lab evidence](examples/lab-runs/payments.json) captures actual HTTP requests over TCP inside three isolated Docker networks. The payment provider, internal service, and unrelated destination are local mocks. The web demo shows the recorded run and lets reviewers download its predictions, connection results, and control checks.
+
+| Phase | Payment provider | Unrelated destination |
+| --- | --- | --- |
+| Baseline | Reached | Reached |
+| Restrictive policy | Unreachable | Unreachable |
+| Corrected policy | Reached | Unreachable |
+
+Run it from the repository root with Python 3.10+, Docker Engine, and Docker Compose:
+
+```bash
+work_dir="$(mktemp -d)"
+python3 -m lab.run --output "$work_dir/run" --evidence "$work_dir/lab-evidence.json"
+```
+
+The baseline records the destinations actually reached. Sudo Audit consumes that CSV, replays the two Gemini interpretations, and writes its predictions before either test phase runs. Docker enforces destination reachability through independently configured network attachments. The lab exercises destination isolation on TCP port 443. It does not exercise general port filtering or deploy a policy to a production system.
+
+The runner checks that the destinations are reachable again from the baseline network configuration after testing both phases. Timeouts and application errors fail the comparison. The runner creates a new Compose project for each run and removes its containers and networks afterward. Run one copy of this lab per Docker daemon because the recorded policy uses fixed CIDRs. The first run may pull the official Python image.
 
 ## Review a proposed change
 

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "payments-provider",
+    "description": "Keep the synthetic payment provider reachable.",
+    "subject": "payments",
+    "direction": "egress",
+    "destination": "192.0.2.10",
+    "port": 443,
+    "protocol": "tcp",
+    "expected": "allow"
+  },
+  {
+    "id": "restrict-unrelated-endpoint",
+    "description": "Block the unrelated test endpoint.",
+    "subject": "payments",
+    "direction": "egress",
+    "destination": "198.51.100.10",
+    "port": 443,
+    "protocol": "tcp",
+    "expected": "deny"
+  }
+]

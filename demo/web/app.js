@@ -20,6 +20,44 @@ function element(tag, text, className) {
   return node;
 }
 
+function saveFile(content, filename) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([content], {type: "text/plain;charset=utf-8"}));
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  setTimeout(() => { URL.revokeObjectURL(link.href); link.remove(); }, 1000);
+}
+
+function showLab(evidence) {
+  if (!evidence) return;
+  const phaseNames = {baseline: "Baseline", restricted: "Restrictive policy", corrected: "Corrected policy"};
+  const outcomeNames = {allow: "Reached", deny: "Unreachable", error: "Error"};
+  const predictionNames = {allow: "Allow", deny: "Deny"};
+  const checks = evidence.result.checks;
+  get("lab-results").replaceChildren(...Object.entries(phaseNames).map(([phase, label]) => {
+    const row = document.createElement("tr");
+    const provider = checks.find((check) => check.phase === phase && check.service === "provider");
+    const unrelated = checks.find((check) => check.phase === phase && check.service === "unrelated");
+    const heading = element("th", label);
+    heading.scope = "row";
+    row.append(
+      heading,
+      element("td", predictionNames[provider.predicted] || "Baseline control"),
+      element("td", outcomeNames[provider.observed]),
+      element("td", outcomeNames[unrelated.observed]),
+    );
+    return row;
+  }));
+  const predictions = checks.filter((check) => check.predicted);
+  const matches = predictions.filter((check) => check.matched).length;
+  get("lab-summary").textContent = `${matches} of ${predictions.length} predictions matched`;
+  get("lab-download").addEventListener("click", () =>
+    saveFile(JSON.stringify(evidence, null, 2) + "\n", "sudo-audit-lab-evidence.json"));
+  get("lab-link").hidden = false;
+  get("lab-review").hidden = false;
+}
+
 async function request(path, options) {
   const response = await fetch(path, options);
   if (!response.ok) throw new Error("The review could not be completed. Try again.");
@@ -110,12 +148,7 @@ async function download(kind) {
       ? replay.decisions[selected]
       : await request(`/api/reviews/${selected}/decision`);
     const extension = kind === "report" ? "md" : "jsonl";
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([decision[kind]], {type: "text/plain;charset=utf-8"}));
-    link.download = `payments-${selected}.${extension}`;
-    document.body.append(link);
-    link.click();
-    setTimeout(() => { URL.revokeObjectURL(link.href); link.remove(); }, 1000);
+    saveFile(decision[kind], `payments-${selected}.${extension}`);
   });
 }
 
@@ -136,11 +169,12 @@ get("next").addEventListener("click", async () => {
 get("report").addEventListener("click", () => download("report"));
 get("audit").addEventListener("click", () => download("audit"));
 
-const initial = replay ? Promise.resolve(replay.reviews) : request("/api/reviews");
+const initial = replay ? Promise.resolve(replay) : request("/api/reviews");
 initial.then((data) => {
-  Object.assign(reviews, data);
+  Object.assign(reviews, data.reviews);
   get("feedback").textContent = "";
   render();
+  showLab(data.lab);
 }).catch((error) => {
   get("feedback").textContent = error.message;
   for (const choice of choices) get(choice).disabled = true;

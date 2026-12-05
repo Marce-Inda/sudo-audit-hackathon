@@ -18,6 +18,7 @@
       <p class="eyebrow">Network policy review</p>
       <h1>Protect the payments connection.</h1>
       <p>Review a change to outbound network access before it reaches production.</p>
+      <a id="lab-link" href="#lab-review" hidden>See the recorded lab result</a>
     </div>
     <nav class="switcher" aria-label="Review proposals">
       <button type="button" id="proposed" aria-pressed="true" disabled>Original proposal</button>
@@ -60,6 +61,22 @@
         <button type="button" id="report">Download Markdown report</button>
         <button type="button" id="audit">Download audit log</button>
         <span id="export-note"></span>
+      </section>
+      <section class="panel" id="lab-review" aria-labelledby="lab-title" hidden>
+        <div class="panel-heading">
+          <h2 id="lab-title">Prediction checked against real connections</h2>
+          <p id="lab-summary"></p>
+        </div>
+        <p class="lab-note">Recorded run on an isolated Docker network. The payment provider and unrelated service were local mocks.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">Run</th><th scope="col">Provider prediction</th><th scope="col">Provider observed</th><th scope="col">Unrelated service observed</th></tr>
+            </thead>
+            <tbody id="lab-results"></tbody>
+          </table>
+        </div>
+        <div class="lab-export"><button type="button" id="lab-download">Download lab evidence</button></div>
       </section>
     </div>
   </main>

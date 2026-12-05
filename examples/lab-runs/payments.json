@@ -1,0 +1,334 @@
+{
+  "result": {
+    "run_id": "d17629f49f13474b904e699fdc643664",
+    "source": "live_docker_lab",
+    "enforcement": "isolated Docker network attachments",
+    "destinations_reachable_after_review": true,
+    "checkout": {
+      "baseline": "succeeded",
+      "restricted": "failed",
+      "corrected": "succeeded"
+    },
+    "reviews": {
+      "restricted": "blocked",
+      "corrected": "ready_for_review"
+    },
+    "checks": [
+      {
+        "phase": "baseline",
+        "service": "internal",
+        "expected": "allow",
+        "predicted": null,
+        "observed": "allow",
+        "matched": true
+      },
+      {
+        "phase": "baseline",
+        "service": "provider",
+        "expected": "allow",
+        "predicted": null,
+        "observed": "allow",
+        "matched": true
+      },
+      {
+        "phase": "baseline",
+        "service": "unrelated",
+        "expected": "allow",
+        "predicted": null,
+        "observed": "allow",
+        "matched": true
+      },
+      {
+        "phase": "restricted",
+        "service": "internal",
+        "expected": "allow",
+        "predicted": "allow",
+        "observed": "allow",
+        "matched": true
+      },
+      {
+        "phase": "restricted",
+        "service": "provider",
+        "expected": "deny",
+        "predicted": "deny",
+        "observed": "deny",
+        "matched": true
+      },
+      {
+        "phase": "restricted",
+        "service": "unrelated",
+        "expected": "deny",
+        "predicted": "deny",
+        "observed": "deny",
+        "matched": true
+      },
+      {
+        "phase": "corrected",
+        "service": "internal",
+        "expected": "allow",
+        "predicted": "allow",
+        "observed": "allow",
+        "matched": true
+      },
+      {
+        "phase": "corrected",
+        "service": "provider",
+        "expected": "allow",
+        "predicted": "allow",
+        "observed": "allow",
+        "matched": true
+      },
+      {
+        "phase": "corrected",
+        "service": "unrelated",
+        "expected": "deny",
+        "predicted": "deny",
+        "observed": "deny",
+        "matched": true
+      }
+    ],
+    "passed": true
+  },
+  "predictions": {
+    "run_id": "d17629f49f13474b904e699fdc643664",
+    "predicted_at_utc": "2026-12-05T03:09:45.029896+00:00",
+    "baseline": "v1:7e6e7c663845",
+    "proposals": {
+      "restricted": {
+        "policy_version": "v1:d2a26cd3431c",
+        "recorded_response_hash": "97d5ebed5a90226b2fb40b8b63d565d9303eda3d61176f0f5749d2868904feac",
+        "model": "gemini-3.6-flash",
+        "review": "blocked",
+        "failed_requirements": [
+          "payments-provider"
+        ],
+        "decisions": {
+          "internal": "allow",
+          "provider": "deny",
+          "unrelated": "deny"
+        }
+      },
+      "corrected": {
+        "policy_version": "v1:32b4f2e7f360",
+        "recorded_response_hash": "a5796fbcddd1b917fcb4f5f38966656e2b64fd1209d36c715036eee56724b3a5",
+        "model": "gemini-3.6-flash",
+        "review": "ready_for_review",
+        "failed_requirements": [],
+        "decisions": {
+          "internal": "allow",
+          "provider": "allow",
+          "unrelated": "deny"
+        }
+      }
+    }
+  },
+  "baseline": [
+    {
+      "run_id": "d17629f49f13474b904e699fdc643664",
+      "phase": "baseline",
+      "service": "internal",
+      "subject": "payments",
+      "destination": "10.233.41.10",
+      "port": 443,
+      "protocol": "tcp",
+      "direction": "egress",
+      "started_at_utc": "2026-12-05T03:09:42.304113+00:00",
+      "outcome": "reached",
+      "peer": "10.233.41.10",
+      "peer_port": 443,
+      "receipt": {
+        "service": "internal",
+        "attempt": "/checkout/d17629f49f13474b904e699fdc643664/baseline/internal"
+      }
+    },
+    {
+      "run_id": "d17629f49f13474b904e699fdc643664",
+      "phase": "baseline",
+      "service": "provider",
+      "subject": "payments",
+      "destination": "192.0.2.10",
+      "port": 443,
+      "protocol": "tcp",
+      "direction": "egress",
+      "started_at_utc": "2026-12-05T03:09:42.321835+00:00",
+      "outcome": "reached",
+      "peer": "192.0.2.10",
+      "peer_port": 443,
+      "receipt": {
+        "service": "provider",
+        "attempt": "/checkout/d17629f49f13474b904e699fdc643664/baseline/provider"
+      }
+    },
+    {
+      "run_id": "d17629f49f13474b904e699fdc643664",
+      "phase": "baseline",
+      "service": "unrelated",
+      "subject": "payments",
+      "destination": "198.51.100.10",
+      "port": 443,
+      "protocol": "tcp",
+      "direction": "egress",
+      "started_at_utc": "2026-12-05T03:09:42.322588+00:00",
+      "outcome": "reached",
+      "peer": "198.51.100.10",
+      "peer_port": 443,
+      "receipt": {
+        "service": "unrelated",
+        "attempt": "/checkout/d17629f49f13474b904e699fdc643664/baseline/unrelated"
+      }
+    }
+  ],
+  "restricted": [
+    {
+      "run_id": "d17629f49f13474b904e699fdc643664",
+      "phase": "restricted",
+      "service": "internal",
+      "subject": "payments",
+      "destination": "10.233.41.10",
+      "port": 443,
+      "protocol": "tcp",
+      "direction": "egress",
+      "started_at_utc": "2026-12-05T03:09:47.416960+00:00",
+      "outcome": "reached",
+      "peer": "10.233.41.10",
+      "peer_port": 443,
+      "receipt": {
+        "service": "internal",
+        "attempt": "/checkout/d17629f49f13474b904e699fdc643664/restricted/internal"
+      }
+    },
+    {
+      "run_id": "d17629f49f13474b904e699fdc643664",
+      "phase": "restricted",
+      "service": "provider",
+      "subject": "payments",
+      "destination": "192.0.2.10",
+      "port": 443,
+      "protocol": "tcp",
+      "direction": "egress",
+      "started_at_utc": "2026-12-05T03:09:47.430599+00:00",
+      "outcome": "unreachable",
+      "signal": "ENETUNREACH"
+    },
+    {
+      "run_id": "d17629f49f13474b904e699fdc643664",
+      "phase": "restricted",
+      "service": "unrelated",
+      "subject": "payments",
+      "destination": "198.51.100.10",
+      "port": 443,
+      "protocol": "tcp",
+      "direction": "egress",
+      "started_at_utc": "2026-12-05T03:09:47.430949+00:00",
+      "outcome": "unreachable",
+      "signal": "ENETUNREACH"
+    }
+  ],
+  "corrected": [
+    {
+      "run_id": "d17629f49f13474b904e699fdc643664",
+      "phase": "corrected",
+      "service": "internal",
+      "subject": "payments",
+      "destination": "10.233.41.10",
+      "port": 443,
+      "protocol": "tcp",
+      "direction": "egress",
+      "started_at_utc": "2026-12-05T03:09:54.477341+00:00",
+      "outcome": "reached",
+      "peer": "10.233.41.10",
+      "peer_port": 443,
+      "receipt": {
+        "service": "internal",
+        "attempt": "/checkout/d17629f49f13474b904e699fdc643664/corrected/internal"
+      }
+    },
+    {
+      "run_id": "d17629f49f13474b904e699fdc643664",
+      "phase": "corrected",
+      "service": "provider",
+      "subject": "payments",
+      "destination": "192.0.2.10",
+      "port": 443,
+      "protocol": "tcp",
+      "direction": "egress",
+      "started_at_utc": "2026-12-05T03:09:54.489859+00:00",
+      "outcome": "reached",
+      "peer": "192.0.2.10",
+      "peer_port": 443,
+      "receipt": {
+        "service": "provider",
+        "attempt": "/checkout/d17629f49f13474b904e699fdc643664/corrected/provider"
+      }
+    },
+    {
+      "run_id": "d17629f49f13474b904e699fdc643664",
+      "phase": "corrected",
+      "service": "unrelated",
+      "subject": "payments",
+      "destination": "198.51.100.10",
+      "port": 443,
+      "protocol": "tcp",
+      "direction": "egress",
+      "started_at_utc": "2026-12-05T03:09:54.490508+00:00",
+      "outcome": "unreachable",
+      "signal": "ENETUNREACH"
+    }
+  ],
+  "connectivity-control": [
+    {
+      "run_id": "d17629f49f13474b904e699fdc643664-health",
+      "phase": "baseline",
+      "service": "internal",
+      "subject": "payments",
+      "destination": "10.233.41.10",
+      "port": 443,
+      "protocol": "tcp",
+      "direction": "egress",
+      "started_at_utc": "2026-12-05T03:10:00.446626+00:00",
+      "outcome": "reached",
+      "peer": "10.233.41.10",
+      "peer_port": 443,
+      "receipt": {
+        "service": "internal",
+        "attempt": "/checkout/d17629f49f13474b904e699fdc643664-health/baseline/internal"
+      }
+    },
+    {
+      "run_id": "d17629f49f13474b904e699fdc643664-health",
+      "phase": "baseline",
+      "service": "provider",
+      "subject": "payments",
+      "destination": "192.0.2.10",
+      "port": 443,
+      "protocol": "tcp",
+      "direction": "egress",
+      "started_at_utc": "2026-12-05T03:10:00.457678+00:00",
+      "outcome": "reached",
+      "peer": "192.0.2.10",
+      "peer_port": 443,
+      "receipt": {
+        "service": "provider",
+        "attempt": "/checkout/d17629f49f13474b904e699fdc643664-health/baseline/provider"
+      }
+    },
+    {
+      "run_id": "d17629f49f13474b904e699fdc643664-health",
+      "phase": "baseline",
+      "service": "unrelated",
+      "subject": "payments",
+      "destination": "198.51.100.10",
+      "port": 443,
+      "protocol": "tcp",
+      "direction": "egress",
+      "started_at_utc": "2026-12-05T03:10:00.458347+00:00",
+      "outcome": "reached",
+      "peer": "198.51.100.10",
+      "peer_port": 443,
+      "receipt": {
+        "service": "unrelated",
+        "attempt": "/checkout/d17629f49f13474b904e699fdc643664-health/baseline/unrelated"
+      }
+    }
+  ]
+}

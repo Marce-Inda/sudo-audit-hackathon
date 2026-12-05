@@ -1,0 +1,74 @@
+x-service: &service
+  image: python:3.12-slim
+  working_dir: /lab
+  volumes:
+    - ./probe.py:/lab/probe.py:ro
+  user: "65534:65534"
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  read_only: true
+  environment:
+    PYTHONDONTWRITEBYTECODE: "1"
+
+x-destination: &destination
+  <<: *service
+  # Allow the unprivileged mock server to bind the demo's TCP port inside its namespace.
+  sysctls:
+    net.ipv4.ip_unprivileged_port_start: "0"
+  healthcheck:
+    test: ["CMD", "python", "/lab/probe.py", "health"]
+    interval: 1s
+    timeout: 2s
+    retries: 20
+
+x-runner: &runner
+  <<: *service
+  entrypoint: ["python", "/lab/probe.py", "checkout"]
+  profiles: [runner]
+
+services:
+  internal-service:
+    <<: *destination
+    command: ["python", "/lab/probe.py", "serve", "internal"]
+    networks:
+      private:
+        ipv4_address: 10.233.41.10
+  payment-provider:
+    <<: *destination
+    command: ["python", "/lab/probe.py", "serve", "provider"]
+    networks:
+      provider:
+        ipv4_address: 192.0.2.10
+  unrelated-service:
+    <<: *destination
+    command: ["python", "/lab/probe.py", "serve", "unrelated"]
+    networks:
+      unrelated:
+        ipv4_address: 198.51.100.10
+
+  baseline:
+    <<: *runner
+    networks: [private, provider, unrelated]
+  restricted:
+    <<: *runner
+    networks: [private]
+  corrected:
+    <<: *runner
+    networks: [private, provider]
+
+networks:
+  private:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.233.41.0/24
+  provider:
+    internal: true
+    ipam:
+      config:
+        - subnet: 192.0.2.0/24
+  unrelated:
+    internal: true
+    ipam:
+      config:
+        - subnet: 198.51.100.0/24
