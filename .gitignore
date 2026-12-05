@@ -8,6 +8,7 @@
 !/demo/
 !/examples/
 !/lab/
+!/media/
 !/policyir/
 !/tests/
 
@@ -37,3 +38,14 @@ audit.jsonl
 !.env.example
 
 /submission/
+
+# Public Devpost media.
+/media/*
+!/media/sudo-audit-devpost.mp4
+!/media/sudo-audit-devpost.srt
+!/media/01-cover.png
+!/media/02-approval-blocked.png
+!/media/03-corrected-proposal.png
+!/media/04-benchmark.png
+!/media/05-recorded-docker-lab.png
+!/media/06-agent-retries.png

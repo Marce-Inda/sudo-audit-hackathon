@@ -1,0 +1,141 @@
+1
+00:00:00,000 --> 00:00:06,780
+This network policy change would block
+Stripe. Sudo Audit catches the regression
+
+2
+00:00:06,780 --> 00:00:10,000
+before a reviewer approves the change.
+
+3
+00:00:10,000 --> 00:00:15,415
+The team wants to restrict outbound access
+for its payments service. It also has a
+
+4
+00:00:15,415 --> 00:00:20,830
+requirement: the sample Stripe connection
+must stay reachable. Sudo Audit compares
+
+5
+00:00:20,830 --> 00:00:24,000
+both policies using the same twelve
+connections.
+
+6
+00:00:24,000 --> 00:00:29,857
+Six connections would newly be blocked.
+The unrelated external connection is meant
+
+7
+00:00:29,857 --> 00:00:35,643
+to be blocked. Stripe is required, so the
+tool stops approval. The default policy
+
+8
+00:00:35,643 --> 00:00:40,000
+action explains the result: block all
+other outbound traffic.
+
+9
+00:00:40,000 --> 00:00:44,978
+Gemini interprets the original Spanish
+policy and provides evidence quotes.
+
+10
+00:00:44,978 --> 00:00:50,288
+Python validates the proposed rules, then
+the simulator checks their effect. The
+
+11
+00:00:50,288 --> 00:00:55,000
+English demo replays the recorded response
+and translates the evidence.
+
+12
+00:00:55,000 --> 00:01:00,667
+The correction adds a narrow exception for
+the sample Stripe endpoint on TCP port
+
+13
+00:01:00,667 --> 00:01:06,193
+four forty-three. Stripe stays reachable,
+and the unrelated external connection
+
+14
+00:01:06,193 --> 00:01:12,000
+remains blocked. Both requirements pass,
+so the reviewer can approve in simulation.
+
+15
+00:01:12,000 --> 00:01:17,333
+We checked the prediction against real
+connections in an isolated Docker lab. The
+
+16
+00:01:17,333 --> 00:01:22,535
+mock payment provider was reachable at
+baseline, blocked under the restriction,
+
+17
+00:01:22,535 --> 00:01:28,000
+and reachable again after the correction.
+The unrelated destination stayed blocked.
+
+18
+00:01:28,000 --> 00:01:33,310
+Gemini proposed five probes, including
+three payment attempts. Docker ran the
+
+19
+00:01:33,310 --> 00:01:38,759
+same sequence under every configuration.
+All ten predictions matched, and every
+
+20
+00:01:38,759 --> 00:01:42,000
+payment attempt recovered after the
+correction.
+
+21
+00:01:42,000 --> 00:01:47,704
+The reviewer can download a Markdown
+report for the pull request. It contains
+
+22
+00:01:47,704 --> 00:01:53,926
+the decisions before and after the change,
+supporting evidence, and hashes that link
+
+23
+00:01:53,926 --> 00:01:56,000
+the review to the audit log.
+
+24
+00:01:56,000 --> 00:02:02,568
+In our recorded benchmark, thirty concrete
+policies matched expectations, and all six
+
+25
+00:02:02,568 --> 00:02:08,364
+ambiguous policies prompted for the
+expected clarification. All one hundred
+
+26
+00:02:08,364 --> 00:02:13,000
+and eight tested connections matched their
+expected actions.
+
+27
+00:02:13,000 --> 00:02:18,228
+Open the live demo, try the corrected
+proposal, and approve in simulation.
+
+28
+00:02:18,228 --> 00:02:23,033
+Download either review to see the
+evidence. You can follow the whole
+
+29
+00:02:23,033 --> 00:02:26,000
+walkthrough without an account or API key.

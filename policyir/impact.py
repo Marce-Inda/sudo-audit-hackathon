@@ -13,7 +13,7 @@ def load_traffic(path: str | Path) -> list[dict]:
         reader = csv.DictReader(handle)
         required = {"subject", "destination", "port", "protocol"}
         if not required.issubset(reader.fieldnames or ()):
-            raise ValueError("The CSV requires columns subject, destination, port y protocol")
+            raise ValueError("The CSV requires the subject, destination, port, and protocol columns")
         for row in reader:
             try:
                 connection = {

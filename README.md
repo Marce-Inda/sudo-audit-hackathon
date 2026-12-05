@@ -4,7 +4,7 @@
 
 A platform team wants to restrict outbound traffic from its payments service to a private network. In the demo, Sudo Audit shows that the proposed policy would also block a sample Stripe connection. The reviewer can see the affected connection, the default-deny decision, and the sentence that supports it.
 
-[Open the live demo](https://marce-inda.github.io/sudo-audit-hackathon/) · [Reproduce the Docker lab](#docker-lab) · [See the evaluation results](#evaluation)
+[Open the live demo](https://marce-inda.github.io/sudo-audit-hackathon/) · [Watch the walkthrough](https://marce-inda.github.io/sudo-audit-hackathon/media/sudo-audit-devpost.mp4) · [See the evaluation results](#evaluation)
 
 ## What makes it different
 
@@ -64,7 +64,7 @@ work_dir="$(mktemp -d)"
 python3 -m lab.run --scenario examples/lab-runs/agent-plan.json --output "$work_dir/run"
 ```
 
-The [recorded retry evidence](examples/lab-runs/agent-retries.json) contains the original plan, predictions, and observations. All ten predictions matched the two test phases. The provider was reached on all three baseline attempts and all three corrected attempts, and on zero attempts under the restrictive configuration. The public demo displays that recording.
+The [recorded retry evidence](examples/lab-runs/agent-retries.json) contains the original plan, predictions, and observations. All ten predictions matched the two test phases. The provider was reached on all three baseline attempts and all three corrected attempts, and on zero attempts under the restrictive configuration. [View the recorded retry test](https://marce-inda.github.io/sudo-audit-hackathon/#agent-review) or [download the English subtitles for the walkthrough](media/sudo-audit-devpost.srt).
 
 To create another scenario, install the optional Gemini dependencies and configure the API key as described below. Then run:
 
