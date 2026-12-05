@@ -14,7 +14,19 @@ ENDPOINTS = {
     "provider": "192.0.2.10",
     "unrelated": "198.51.100.10",
 }
+DEFAULT_STEPS = tuple(ENDPOINTS)
+MAX_STEPS = 9
 UNREACHABLE = {errno.ENETUNREACH, errno.EHOSTUNREACH}
+
+
+def validate_steps(steps: object) -> tuple[str, ...]:
+    if not isinstance(steps, (list, tuple)) or not len(ENDPOINTS) <= len(steps) <= MAX_STEPS:
+        raise ValueError(f"A scenario must contain between {len(ENDPOINTS)} and {MAX_STEPS} steps.")
+    if any(not isinstance(step, str) or step not in ENDPOINTS for step in steps):
+        raise ValueError("A scenario may only name the three lab services.")
+    if set(steps) != set(ENDPOINTS):
+        raise ValueError("A scenario must include all three lab services.")
+    return tuple(steps)
 
 
 class EndpointHandler(BaseHTTPRequestHandler):
@@ -35,11 +47,12 @@ class EndpointHandler(BaseHTTPRequestHandler):
         pass
 
 
-def probe(service: str, destination: str, run_id: str, phase: str) -> dict:
-    attempt = f"/checkout/{run_id}/{phase}/{service}"
+def probe(service: str, destination: str, run_id: str, phase: str, step: int) -> dict:
+    attempt = f"/checkout/{run_id}/{phase}/{step}/{service}"
     observation = {
         "run_id": run_id,
         "phase": phase,
+        "step": step,
         "service": service,
         "subject": "payments",
         "destination": destination,
@@ -77,6 +90,7 @@ def main():
     checkout = actions.add_parser("checkout")
     checkout.add_argument("run_id")
     checkout.add_argument("phase", choices=("baseline", "restricted", "corrected"))
+    checkout.add_argument("steps", nargs="*")
     actions.add_parser("health")
     args = parser.parse_args()
     if args.action == "serve":
@@ -92,9 +106,13 @@ def main():
         finally:
             connection.close()
     else:
+        try:
+            steps = validate_steps(args.steps or DEFAULT_STEPS)
+        except ValueError as exc:
+            parser.error(str(exc))
         observations = [
-            probe(service, destination, args.run_id, args.phase)
-            for service, destination in ENDPOINTS.items()
+            probe(service, ENDPOINTS[service], args.run_id, args.phase, index)
+            for index, service in enumerate(steps, start=1)
         ]
         print(json.dumps(observations))
 

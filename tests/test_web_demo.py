@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from demo.web_demo import export_html, finish_review, load_lab_evidence, load_reviews, review_preview
+from demo.web_demo import AGENT_EVIDENCE, export_html, finish_review, load_lab_evidence, load_reviews, review_preview
 from policyir.audit import verify_audit_log
 
 
@@ -51,6 +51,15 @@ class WebDemoTests(unittest.TestCase):
         provider = [check for check in result["checks"] if check["service"] == "provider"]
         self.assertEqual([check["observed"] for check in provider], ["allow", "deny", "allow"])
         self.assertTrue(all(check["matched"] for check in result["checks"]))
+
+    def test_agent_evidence_reports_each_retry_separately(self):
+        evidence = load_lab_evidence(AGENT_EVIDENCE)
+        plan = evidence["scenario"]["plan"]["steps"]
+        self.assertEqual(plan.count("provider"), 3)
+        for phase, reached in (("baseline", 3), ("restricted", 0), ("corrected", 3)):
+            attempts = [row for row in evidence[phase] if row["service"] == "provider"]
+            self.assertEqual(len({row["step"] for row in attempts}), 3)
+            self.assertEqual(sum(row["outcome"] == "reached" for row in attempts), reached)
 
     def check_export(self, export, outcome):
         self.assertIn(f"Outcome: {outcome}", export["report"])

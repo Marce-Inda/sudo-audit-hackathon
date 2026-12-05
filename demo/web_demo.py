@@ -45,12 +45,13 @@ EVIDENCE_TRANSLATIONS = {
     **{quote: quote for quote in ("payments", "10.0.0.0/8", "192.0.2.10/32", "TCP", "443", "5432")},
 }
 LAB_EVIDENCE = ROOT / "examples/lab-runs/payments.json"
+AGENT_EVIDENCE = ROOT / "examples/lab-runs/agent-retries.json"
 
 
-def load_lab_evidence() -> dict | None:
-    if not LAB_EVIDENCE.is_file():
+def load_lab_evidence(path: Path = LAB_EVIDENCE) -> dict | None:
+    if not path.is_file():
         return None
-    evidence = json.loads(LAB_EVIDENCE.read_text(encoding="utf-8"))
+    evidence = json.loads(path.read_text(encoding="utf-8"))
     if evidence["result"]["passed"] is not True:
         raise ValueError("The recorded Docker lab run did not pass.")
     return evidence
@@ -148,6 +149,7 @@ def export_html(reviews: dict, destination: Path) -> None:
     payload = {
         "reviews": {name: review_preview(review) for name, review in reviews.items()},
         "lab": load_lab_evidence(),
+        "agent": load_lab_evidence(AGENT_EVIDENCE),
         "decisions": {
             name: finish_review(review, approve=not review["comparison"]["failed_requirements"])
             for name, review in reviews.items()
@@ -193,6 +195,7 @@ class DemoHandler(BaseHTTPRequestHandler):
             self.send_json({
                 "reviews": {name: review_preview(review) for name, review in self.reviews.items()},
                 "lab": load_lab_evidence(),
+                "agent": load_lab_evidence(AGENT_EVIDENCE),
             })
         elif path == "/api/reviews/proposed/decision":
             self.send_json(finish_review(self.reviews["proposed"], approve=False))

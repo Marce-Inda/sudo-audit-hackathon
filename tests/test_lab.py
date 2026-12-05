@@ -1,9 +1,12 @@
+import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
+from lab.agent import validate_plan
 from lab.probe import ENDPOINTS, PORT
-from lab.run import EXPECTED, compare_observations, observed_action, predict, write_traffic
+from lab.run import EXPECTED, collect, compare_observations, observed_action, predict, write_traffic
 
 
 def observation(service, action):
@@ -18,6 +21,32 @@ def observation(service, action):
 
 
 class LabTests(unittest.TestCase):
+    def test_agent_only_proposes_bounded_service_ids_and_retries(self):
+        steps = ["internal", "provider", "unrelated", "provider"]
+        self.assertEqual(validate_plan({"steps": steps}), tuple(steps))
+        for plan in (
+            {"steps": ["internal", "provider", "unrelated"]},
+            {"steps": ["internal", "provider", "unrelated", "https://example.invalid/"]},
+            {"steps": ["internal", "provider", "unrelated", {"command": "echo invalid"}]},
+            {"steps": steps, "expected": "allow"},
+            {"steps": steps + ["provider"] * 10},
+        ):
+            with self.subTest(plan=plan), self.assertRaises(ValueError):
+                validate_plan(plan)
+
+    def test_collect_keeps_repeated_probes_distinct_and_in_order(self):
+        steps = ("internal", "provider", "unrelated", "provider")
+        rows = [
+            {**observation(service, "allow"), "step": index, "run_id": "test", "phase": "baseline"}
+            for index, service in enumerate(steps, start=1)
+        ]
+        with patch("lab.run.compose", return_value=json.dumps(rows)) as compose:
+            self.assertEqual(collect([], "test", "baseline", steps), rows)
+            self.assertEqual(compose.call_args.args[-4:], steps)
+        rows[3]["step"] = 2
+        with patch("lab.run.compose", return_value=json.dumps(rows)), self.assertRaisesRegex(ValueError, "Unexpected"):
+            collect([], "test", "baseline", steps)
+
     def test_timeout_service_error_or_different_peer_does_not_pass_as_denial(self):
         reached = observation("provider", "allow")
         for row in (

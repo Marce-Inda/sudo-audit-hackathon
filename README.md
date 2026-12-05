@@ -53,6 +53,28 @@ The baseline records the destinations actually reached. Sudo Audit consumes that
 
 The runner checks that the destinations are reachable again from the baseline network configuration after testing both phases. Timeouts and application errors fail the comparison. The runner creates a new Compose project for each run and removes its containers and networks afterward. Run one copy of this lab per Docker daemon because the recorded policy uses fixed CIDRs. The first run may pull the official Python image.
 
+### Agent-generated retry test
+
+The optional Gemini planner proposes an ordered list of mock-service IDs. The executor validates the list, resolves IDs to the three lab destinations, and runs the same sequence in every phase. Repeated probes produce separate observations and receipts. The lab's expected outcomes come from fixed test requirements.
+
+Replay the [saved Gemini plan](examples/lab-runs/agent-plan.json) without credentials:
+
+```bash
+work_dir="$(mktemp -d)"
+python3 -m lab.run --scenario examples/lab-runs/agent-plan.json --output "$work_dir/run"
+```
+
+The [recorded retry evidence](examples/lab-runs/agent-retries.json) contains the original plan, predictions, and observations. All ten predictions matched the two test phases. The provider was reached on all three baseline attempts and all three corrected attempts, and on zero attempts under the restrictive configuration. The public demo displays that recording.
+
+To create another scenario, install the optional Gemini dependencies and configure the API key as described below. Then run:
+
+```bash
+work_dir="$(mktemp -d)"
+python3 -m lab.agent --goal "Try the payment provider three times with an unrelated request between attempts." \
+  --output "$work_dir/scenario.json"
+python3 -m lab.run --scenario "$work_dir/scenario.json" --output "$work_dir/new-run"
+```
+
 ## Review a proposed change
 
 Use Linux with Python 3.10 or later. On Windows, run the demo in Linux through WSL. From the repository root, run:

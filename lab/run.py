@@ -17,7 +17,8 @@ from policyir.interpreter import GeminiInterpreter
 from policyir.review import compare_policies, load_requirements
 from policyir.versioning import policy_version
 
-from .probe import ENDPOINTS, PORT
+from .agent import load_scenario
+from .probe import DEFAULT_STEPS, ENDPOINTS, PORT, validate_steps
 
 LAB = Path(__file__).resolve().parent
 DESTINATIONS = ("internal-service", "payment-provider", "unrelated-service")
@@ -40,19 +41,18 @@ def compose(command: list[str], *args: str, capture: bool = False) -> str:
     return result.stdout if capture else ""
 
 
-def collect(command: list[str], run_id: str, phase: str) -> list[dict]:
-    output = compose(command, "run", "--rm", "--no-deps", "-T", phase, run_id, phase, capture=True)
+def collect(command: list[str], run_id: str, phase: str, steps: tuple[str, ...] = DEFAULT_STEPS) -> list[dict]:
+    output = compose(command, "run", "--rm", "--no-deps", "-T", phase, run_id, phase, *steps, capture=True)
     rows = json.loads(output)
-    if not isinstance(rows, list) or len(rows) != len(ENDPOINTS):
+    if not isinstance(rows, list) or len(rows) != len(steps):
         raise ValueError(f"Invalid observations from the {phase} runner.")
-    services = set()
-    for row in rows:
-        service = row["service"]
-        if service in services or row["run_id"] != run_id or row["phase"] != phase:
+    for index, (service, row) in enumerate(zip(steps, rows), start=1):
+        if not isinstance(row, dict) or (row.get("run_id"), row.get("phase"), row.get("step"), row.get("service")) != (
+            run_id, phase, index, service,
+        ):
             raise ValueError(f"Unexpected observation in the {phase} runner.")
         if (row["destination"], row["port"], row["protocol"]) != (ENDPOINTS.get(service), PORT, "tcp"):
             raise ValueError(f"Observation does not match the lab destination for {service}.")
-        services.add(service)
     return rows
 
 
@@ -105,11 +105,11 @@ def compare_observations(observations: dict, predictions: dict) -> list[dict]:
     checks = []
     for phase, expected in EXPECTED.items():
         predicted = predictions[phase]["decisions"] if phase in predictions else {}
-        for row in observations[phase]:
+        for step, row in enumerate(observations[phase], start=1):
             service = row["service"]
             observed = observed_action(row)
             checks.append({
-                "phase": phase, "service": service, "expected": expected[service],
+                "phase": phase, "step": step, "service": service, "expected": expected[service],
                 "predicted": predicted.get(service), "observed": observed,
                 "matched": observed == expected[service] == predicted.get(service, expected[service]),
             })
@@ -121,20 +121,25 @@ def write_evidence(output: Path, destination: Path) -> None:
     bundle = {name: json.loads((output / f"{name}.json").read_text(encoding="utf-8")) for name in files}
     if bundle["result"]["passed"] is not True:
         raise ValueError("Publishable evidence requires a passing lab run.")
+    if (output / "scenario.json").exists():
+        bundle["scenario"] = load_scenario(output / "scenario.json")
     write_json(destination, bundle)
 
 
-def run(output: Path) -> bool:
+def run(output: Path, scenario: dict | None = None) -> bool:
+    steps = validate_steps(scenario["plan"]["steps"]) if scenario else DEFAULT_STEPS
     run_id = uuid4().hex
     command = [
         "docker", "compose", "--env-file", "/dev/null", "-f", str(LAB / "compose.yaml"),
         "-p", f"sudo-audit-lab-{run_id[:12]}",
     ]
     output.mkdir(parents=True, exist_ok=False)
+    if scenario:
+        write_json(output / "scenario.json", scenario)
     cleanup_failed = False
     try:
         compose(command, "up", "-d", "--wait", "--wait-timeout", "40", *DESTINATIONS)
-        baseline = collect(command, run_id, "baseline")
+        baseline = collect(command, run_id, "baseline", steps)
         write_json(output / "baseline.json", baseline)
         traffic = output / "observed-traffic.csv"
         write_traffic(traffic, baseline)
@@ -147,7 +152,7 @@ def run(output: Path) -> bool:
 
         observations = {"baseline": baseline}
         for phase in ("restricted", "corrected"):
-            observations[phase] = collect(command, run_id, phase)
+            observations[phase] = collect(command, run_id, phase, steps)
             write_json(output / f"{phase}.json", observations[phase])
 
         control = collect(command, f"{run_id}-health", "baseline")
@@ -171,7 +176,7 @@ def run(output: Path) -> bool:
         })
         for check in checks:
             name = check["phase"], check["service"]
-            print(f"{name[0]:<11} {name[1]:<10} expected={check['expected']:<5} observed={check['observed']:<5} "
+            print(f"{name[0]:<11} #{check['step']} {name[1]:<10} expected={check['expected']:<5} observed={check['observed']:<5} "
                   f"predicted={check['predicted'] or '—'}")
         print(f"Report: {output / 'result.json'}")
     finally:
@@ -186,9 +191,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path, help="New directory for the run evidence")
     parser.add_argument("--evidence", type=Path, help="Export the evidence bundle from a successful run")
+    parser.add_argument("--scenario", type=Path, help="Saved agent scenario to run identically in all phases")
     args = parser.parse_args()
     try:
-        if run(args.output):
+        scenario = load_scenario(args.scenario) if args.scenario else None
+        if run(args.output, scenario):
             if args.evidence:
                 write_evidence(args.output, args.evidence)
             return 0

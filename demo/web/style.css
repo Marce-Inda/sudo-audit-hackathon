@@ -102,6 +102,15 @@ th, td { padding: 9px 15px; text-align: left; border-top: 1px solid var(--line);
 #lab-review { margin-top: 26px; }
 .lab-note { margin: 0 21px 15px; color: var(--muted); line-height: 1.55; }
 .lab-export { padding: 15px 21px; border-top: 1px solid var(--line); }
+.agent-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0 21px 18px;
+  padding: 0;
+  list-style-position: inside;
+}
+.agent-steps li { padding: 7px 11px; border: 1px solid var(--line); border-radius: 7px; }
 @media (max-width: 560px) {
   main { width: calc(100% - 32px); margin-top: 32px; }
   .masthead { padding: 12px 16px; }

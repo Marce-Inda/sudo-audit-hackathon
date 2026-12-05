@@ -1,0 +1,14 @@
+{
+  "source": "gemini-live",
+  "model": "gemini-3.6-flash",
+  "goal": "Create a synthetic checkout that starts with the private inventory dependency and attempts the fake payment provider three times. Include the unrelated mock service between the first two payment attempts.",
+  "plan": {
+    "steps": [
+      "internal",
+      "provider",
+      "unrelated",
+      "provider",
+      "provider"
+    ]
+  }
+}

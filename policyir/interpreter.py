@@ -18,6 +18,16 @@ POLICY_SCHEMA = json.loads(Path(__file__).with_name("schema.json").read_text(enc
 ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
 
 
+def load_gemini_api_key() -> str:
+    from dotenv import dotenv_values
+
+    settings = dotenv_values(ENV_FILE, interpolate=False)
+    api_key = settings.get("GEMINI_API_KEY") if "GEMINI_API_KEY" in settings else os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise RuntimeError("Set GEMINI_API_KEY in .env or the environment")
+    return api_key
+
+
 def _gemini_schema(node: dict) -> dict:
     if "$ref" in node:
         return _gemini_schema(POLICY_SCHEMA["definitions"][node["$ref"].rsplit("/", 1)[-1]])
@@ -164,14 +174,9 @@ class GeminiInterpreter:
             import httpx
             from google import genai
             from google.genai import errors, types
-            from dotenv import dotenv_values
+            api_key = load_gemini_api_key()
         except ImportError as exc:
             raise RuntimeError("Install dependencies with pip install -r requirements.txt or use --replay.") from exc
-
-        settings = dotenv_values(ENV_FILE, interpolate=False)
-        api_key = settings.get("GEMINI_API_KEY") if "GEMINI_API_KEY" in settings else os.getenv("GEMINI_API_KEY")
-        if not api_key:
-            raise RuntimeError("Set GEMINI_API_KEY in .env or the environment")
 
         contents = json.dumps({"text": text, "answers": answers}, ensure_ascii=False)
         with genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=GEMINI_TIMEOUT_MS)) as client:

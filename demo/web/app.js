@@ -10,6 +10,7 @@ const names = {
   "payments-provider": "Stripe must stay reachable",
   "restrict-external-https": "Unrelated external HTTPS must be blocked",
 };
+const phaseNames = {baseline: "Baseline", restricted: "Restrictive policy", corrected: "Corrected policy"};
 let selected = "proposed";
 let busy = false;
 
@@ -31,7 +32,6 @@ function saveFile(content, filename) {
 
 function showLab(evidence) {
   if (!evidence) return;
-  const phaseNames = {baseline: "Baseline", restricted: "Restrictive policy", corrected: "Corrected policy"};
   const outcomeNames = {allow: "Reached", deny: "Unreachable", error: "Error"};
   const predictionNames = {allow: "Allow", deny: "Deny"};
   const checks = evidence.result.checks;
@@ -56,6 +56,29 @@ function showLab(evidence) {
     saveFile(JSON.stringify(evidence, null, 2) + "\n", "sudo-audit-lab-evidence.json"));
   get("lab-link").hidden = false;
   get("lab-review").hidden = false;
+}
+
+function showAgent(evidence) {
+  if (!evidence) return;
+  const services = {internal: "Inventory", provider: "Payment provider", unrelated: "Unrelated service"};
+  const {scenario, result} = evidence;
+  const predictions = result.checks.filter((check) => check.predicted);
+  const matches = predictions.filter((check) => check.matched).length;
+  get("agent-summary").textContent = `${matches} of ${predictions.length} predictions matched`;
+  get("agent-model").textContent = `${scenario.model} proposed this sequence. The Docker lab executed it unchanged in each phase.`;
+  get("agent-steps").replaceChildren(...scenario.plan.steps.map((service) => element("li", services[service])));
+  get("agent-results").replaceChildren(...Object.entries(phaseNames).map(([phase, label]) => {
+    const row = document.createElement("tr");
+    const attempts = result.checks.filter((check) => check.phase === phase && check.service === "provider");
+    const reached = attempts.filter((attempt) => attempt.observed === "allow").length;
+    const heading = element("th", label);
+    heading.scope = "row";
+    row.append(heading, element("td", `${reached} of ${attempts.length} attempts`));
+    return row;
+  }));
+  get("agent-download").addEventListener("click", () =>
+    saveFile(JSON.stringify(evidence, null, 2) + "\n", "sudo-audit-agent-run.json"));
+  get("agent-review").hidden = false;
 }
 
 async function request(path, options) {
@@ -175,6 +198,7 @@ initial.then((data) => {
   get("feedback").textContent = "";
   render();
   showLab(data.lab);
+  showAgent(data.agent);
 }).catch((error) => {
   get("feedback").textContent = error.message;
   for (const choice of choices) get(choice).disabled = true;
