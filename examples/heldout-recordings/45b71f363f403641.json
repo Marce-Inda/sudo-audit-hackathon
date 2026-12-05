@@ -1,0 +1,83 @@
+{
+  "text_hash": "45b71f363f403641214d5b2c633a452c4b5087f19465587500da5a88a475ba9f",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 12860,
+    "response_hash": "4f9d5cd34852124d80ff0be49a76f167eafbda6c16cd21a10e09ad7c92a39dab"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "events-policy"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "events"
+        },
+        "direction": "egress",
+        "rules": [
+          {
+            "effect": "deny",
+            "destination": {
+              "cidr": "10.76.0.0/24"
+            },
+            "protocols": [
+              "tcp"
+            ],
+            "ports": [
+              25,
+              587
+            ]
+          }
+        ],
+        "defaultAction": "allow",
+        "mode": "audit"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "events"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "tráfico saliente"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "bloquear"
+      },
+      {
+        "path": "spec.rules[0].destination.cidr",
+        "quote": "10.76.0.0/24"
+      },
+      {
+        "path": "spec.rules[0].protocols[0]",
+        "quote": "TCP"
+      },
+      {
+        "path": "spec.rules[0].ports[0]",
+        "quote": "25"
+      },
+      {
+        "path": "spec.rules[0].ports[1]",
+        "quote": "587"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Permitir toda otra salida"
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "text_hash": "075a60be8bef501197865bc6d274bd56a62bd1b70eec23593a1dda772b19e997",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 12118,
+    "response_hash": "e52eb4871198b6950e495b1a627214fd20d7616ffb9f2cc2b0b53be3e2353bdf"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "accounting-egress-policy"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "accounting"
+        },
+        "direction": "egress",
+        "rules": [
+          {
+            "effect": "deny",
+            "priority": 20,
+            "destination": {
+              "cidr": "10.70.0.0/16"
+            },
+            "protocols": [
+              "tcp"
+            ],
+            "ports": [
+              443
+            ]
+          },
+          {
+            "effect": "allow",
+            "priority": 10,
+            "destination": {
+              "cidr": "10.70.1.0/24"
+            },
+            "protocols": [
+              "tcp"
+            ],
+            "ports": [
+              443
+            ]
+          }
+        ],
+        "defaultAction": "allow",
+        "mode": "audit"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "accounting"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "salida"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "bloquear"
+      },
+      {
+        "path": "spec.rules[0].priority",
+        "quote": "20"
+      },
+      {
+        "path": "spec.rules[0].destination.cidr",
+        "quote": "10.70.0.0/16"
+      },
+      {
+        "path": "spec.rules[0].protocols[0]",
+        "quote": "TCP"
+      },
+      {
+        "path": "spec.rules[0].ports[0]",
+        "quote": "443"
+      },
+      {
+        "path": "spec.rules[1].effect",
+        "quote": "Permitir"
+      },
+      {
+        "path": "spec.rules[1].priority",
+        "quote": "10"
+      },
+      {
+        "path": "spec.rules[1].destination.cidr",
+        "quote": "10.70.1.0/24"
+      },
+      {
+        "path": "spec.rules[1].protocols[0]",
+        "quote": "TCP"
+      },
+      {
+        "path": "spec.rules[1].ports[0]",
+        "quote": "443"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Permitir todo otro tráfico saliente."
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

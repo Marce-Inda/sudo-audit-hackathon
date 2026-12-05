@@ -1,0 +1,80 @@
+{
+  "text_hash": "e9c5c3aac54f4ac3d09e759a56420a72e2fc54f486f31200da3ab397f19e3731",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 15695,
+    "response_hash": "2f9e8069cc9f5ea547d87245f387d5354809f901a226eb60b1e5142445a72b86"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "proxy-egress-policy"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "proxy"
+        },
+        "direction": "egress",
+        "rules": [
+          {
+            "effect": "allow",
+            "destination": {
+              "cidrExcept": [
+                "203.0.113.0/25"
+              ]
+            },
+            "protocols": [
+              "tcp"
+            ],
+            "ports": [
+              443
+            ]
+          }
+        ],
+        "defaultAction": "deny",
+        "mode": "audit"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "proxy"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "salida"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "pueden usar"
+      },
+      {
+        "path": "spec.rules[0].destination.cidrExcept[0]",
+        "quote": "203.0.113.0/25"
+      },
+      {
+        "path": "spec.rules[0].protocols[0]",
+        "quote": "TCP"
+      },
+      {
+        "path": "spec.rules[0].ports[0]",
+        "quote": "443"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Bloquear toda otra salida."
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

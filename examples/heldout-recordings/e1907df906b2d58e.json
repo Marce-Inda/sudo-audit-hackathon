@@ -1,0 +1,78 @@
+{
+  "text_hash": "e1907df906b2d58e4e5f38dca445dd7de30513fac1b133453453ef938477eef2",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 14373,
+    "response_hash": "7b93e67570914e1caac63ab0f379532b61ad5ac485bc49cd86ff477ab01a3cb0"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "renderer-egress"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "renderer"
+        },
+        "direction": "egress",
+        "rules": [
+          {
+            "effect": "deny",
+            "destination": {
+              "cidr": "198.51.100.32/28"
+            },
+            "protocols": [
+              "tcp"
+            ],
+            "ports": [
+              443
+            ]
+          }
+        ],
+        "defaultAction": "allow",
+        "mode": "audit"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "renderer"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "salida"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "no pueden usar"
+      },
+      {
+        "path": "spec.rules[0].destination.cidr",
+        "quote": "198.51.100.32/28"
+      },
+      {
+        "path": "spec.rules[0].protocols[0]",
+        "quote": "TCP"
+      },
+      {
+        "path": "spec.rules[0].ports[0]",
+        "quote": "443"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Permitir cualquier otra salida"
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

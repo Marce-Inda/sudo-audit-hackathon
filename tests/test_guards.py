@@ -1,3 +1,4 @@
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -6,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from policyir.guards import apply_ambiguity_guard, check_grounding, detect_vague_terms, requested_mode
+from policyir.recorder import load_recording
 
 
 def make_policy(cidr="10.0.0.0/8"):
@@ -91,6 +93,58 @@ class GroundingTests(unittest.TestCase):
         self.assertTrue(vague)
         self.assertEqual(result["status"], "needs_clarification")
         self.assertEqual({issue.code for issue in issues}, {"NEEDS_CLARIFICATION"})
+
+
+class RecordedGroundingTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        examples = ROOT / "examples"
+        cases = json.loads((examples / "heldout-policies.json").read_text(encoding="utf-8"))
+        cls.texts = {case["id"]: case["text"] for case in cases}
+        cls.recordings = examples / "heldout-recordings"
+
+    def test_denial_context_cannot_be_quoted_as_an_allow(self):
+        for case, phrase, negative in (
+            ("two-dependencies", "se limita a", "no se limita a"),
+            ("two-dependencies", "El tráfico saliente", "El bloqueo del tráfico saliente"),
+            ("two-dependencies", "se limita a", "se limita a bloquear"),
+            ("zero-routes-allow-dns", "tienen salida permitida", "no tienen salida permitida"),
+        ):
+            with self.subTest(case=case, negative=negative):
+                text = self.texts[case]
+                result = load_recording(self.recordings, text)["result"]
+                issues = check_grounding(text.replace(phrase, negative), result)
+                self.assertIn(("HALLUCINATED_VALUE", "spec.rules[0].effect"), {
+                    (issue.code, issue.path) for issue in issues
+                })
+
+    def test_scoped_permission_cannot_ground_an_unrestricted_allow(self):
+        text = self.texts["zero-routes-allow-dns"]
+        result = load_recording(self.recordings, text)["result"]
+        del result["policy"]["spec"]["rules"][0]["destination"]
+        result["evidence"] = [item for item in result["evidence"] if ".destination." not in item["path"]]
+        issues = check_grounding(text, result)
+        self.assertIn(("HALLUCINATED_VALUE", "spec.rules[0].effect"), {
+            (issue.code, issue.path) for issue in issues
+        })
+
+    def test_combining_different_ports_expands_protocol_permissions(self):
+        text = self.texts["two-protocol-same-network"]
+        result = load_recording(self.recordings, text)["result"]
+        tcp_rule, udp_rule = result["policy"]["spec"]["rules"]
+        tcp_rule["protocols"].extend(udp_rule["protocols"])
+        tcp_rule["ports"].extend(udp_rule["ports"])
+        result["policy"]["spec"]["rules"] = [tcp_rule]
+        evidence = [item for item in result["evidence"] if not item["path"].startswith("spec.rules[1]")]
+        evidence.extend([
+            {"path": "spec.rules[0].protocols[1]", "quote": "UDP"},
+            {"path": "spec.rules[0].ports[1]", "quote": "123"},
+        ])
+        result["evidence"] = evidence
+        issues = check_grounding(text, result)
+        self.assertIn(("REVIEW_REQUIRED", "spec.rules[0]"), {
+            (issue.code, issue.path) for issue in issues
+        })
 
 
 if __name__ == "__main__":

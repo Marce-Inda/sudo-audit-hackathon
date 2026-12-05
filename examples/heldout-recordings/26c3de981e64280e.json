@@ -1,0 +1,64 @@
+{
+  "text_hash": "26c3de981e64280e8b4334d84a05494414efda84e66e0a7a5e40121a850f0574",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 17723,
+    "response_hash": "5b79a5de5a3562e782684053182df02fa8967d51db58662592f3a8a0dd6b5a70"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "snapshot-egress-policy"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "snapshot"
+        },
+        "direction": "egress",
+        "rules": [
+          {
+            "effect": "allow",
+            "destination": {
+              "cidr": "10.69.4.0/24"
+            }
+          }
+        ],
+        "defaultAction": "deny",
+        "mode": "audit"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "snapshot"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "salida"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "Permitir"
+      },
+      {
+        "path": "spec.rules[0].destination.cidr",
+        "quote": "10.69.4.0/24"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Bloquear el resto del tráfico saliente"
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

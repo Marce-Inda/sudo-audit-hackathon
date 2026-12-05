@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101218">
+  <title>Sudo Audit · Payments policy review</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="mark" aria-hidden="true">✓</span> Sudo Audit</div>
+    <span class="environment">Simulation · Synthetic traffic</span>
+  </header>
+  <main>
+    <div class="title">
+      <p class="eyebrow">Network policy review</p>
+      <h1>Protect the payments connection.</h1>
+      <p>Review a change to outbound network access before it reaches production.</p>
+    </div>
+    <nav class="switcher" aria-label="Review proposals">
+      <button type="button" id="proposed" aria-pressed="true" disabled>Original proposal</button>
+      <button type="button" id="corrected" aria-pressed="false" disabled>Corrected proposal</button>
+    </nav>
+    <p id="feedback" role="status">Loading the recorded review…</p>
+    <div id="review" hidden>
+      <section class="decision" id="decision" aria-labelledby="decision-title">
+        <div>
+          <p class="eyebrow" id="decision-label"></p>
+          <h2 id="decision-title" tabindex="-1"></h2>
+          <p id="decision-detail"></p>
+        </div>
+        <button type="button" id="next" class="primary"></button>
+      </section>
+      <section class="panel" aria-labelledby="requirements-title">
+        <div class="panel-heading"><h2 id="requirements-title">Required connectivity</h2><p id="summary"></p></div>
+        <div id="requirements"></div>
+      </section>
+      <section class="panel" aria-label="Sample changes">
+        <details>
+          <summary>Changes in sampled traffic <span id="changes-count"></span></summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Connection</th><th scope="col">Current</th><th scope="col">Proposed</th></tr></thead>
+              <tbody id="changes"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+      <section class="panel" aria-label="Policy source">
+        <details>
+          <summary>Policy text and interpreted rules</summary>
+          <blockquote id="source"></blockquote>
+          <ul id="rules"></ul>
+          <p id="model"></p>
+        </details>
+      </section>
+      <section class="export" aria-label="Review downloads">
+        <button type="button" id="report">Download Markdown report</button>
+        <button type="button" id="audit">Download audit log</button>
+        <span id="export-note"></span>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

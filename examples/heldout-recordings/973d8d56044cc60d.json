@@ -1,0 +1,111 @@
+{
+  "text_hash": "973d8d56044cc60d9524dfced07595eef21748fc3e78227772b12495cfa58028",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 16798,
+    "response_hash": "62c8e66327fe650ba26c0d974db4f4fd0ce42441f5ff9d49bbb978c5b533f75e"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "scheduler-policy"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "scheduler"
+        },
+        "direction": "egress",
+        "rules": [
+          {
+            "effect": "allow",
+            "destination": {
+              "cidr": "10.72.0.0/24"
+            },
+            "protocols": [
+              "tcp"
+            ],
+            "ports": [
+              5432,
+              6432
+            ]
+          },
+          {
+            "effect": "allow",
+            "destination": {
+              "cidr": "10.72.1.0/24"
+            },
+            "protocols": [
+              "udp"
+            ],
+            "ports": [
+              53
+            ]
+          }
+        ],
+        "defaultAction": "deny",
+        "mode": "audit"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "scheduler"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "salida"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "pueden conectar"
+      },
+      {
+        "path": "spec.rules[0].destination.cidr",
+        "quote": "10.72.0.0/24"
+      },
+      {
+        "path": "spec.rules[0].protocols[0]",
+        "quote": "TCP"
+      },
+      {
+        "path": "spec.rules[0].ports[0]",
+        "quote": "5432"
+      },
+      {
+        "path": "spec.rules[0].ports[1]",
+        "quote": "6432"
+      },
+      {
+        "path": "spec.rules[1].effect",
+        "quote": "pueden usar"
+      },
+      {
+        "path": "spec.rules[1].destination.cidr",
+        "quote": "10.72.1.0/24"
+      },
+      {
+        "path": "spec.rules[1].protocols[0]",
+        "quote": "UDP"
+      },
+      {
+        "path": "spec.rules[1].ports[0]",
+        "quote": "53"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Bloquear toda otra salida"
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

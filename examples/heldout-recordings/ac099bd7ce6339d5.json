@@ -1,0 +1,78 @@
+{
+  "text_hash": "ac099bd7ce6339d5d06509fc266d7ed3bee55112c4fbe0cab298c93691a8d192",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 19483,
+    "response_hash": "82feb99074fb8b18c22c82cb5bca32c9dcdf76e8bc4f94d325f68c0d79b415e4"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "support"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "support"
+        },
+        "direction": "ingress",
+        "rules": [
+          {
+            "effect": "deny",
+            "destination": {
+              "cidr": "203.0.113.99/32"
+            },
+            "protocols": [
+              "tcp"
+            ],
+            "ports": [
+              8080
+            ]
+          }
+        ],
+        "defaultAction": "allow",
+        "mode": "audit"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "support"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "entrada"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "rechazar"
+      },
+      {
+        "path": "spec.rules[0].destination.cidr",
+        "quote": "203.0.113.99/32"
+      },
+      {
+        "path": "spec.rules[0].protocols[0]",
+        "quote": "TCP"
+      },
+      {
+        "path": "spec.rules[0].ports[0]",
+        "quote": "8080"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Permitir el resto del tráfico entrante"
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

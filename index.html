@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101218">
+  <title>Sudo Audit · Payments policy review</title>
+  <style>
+:root {
+  color-scheme: dark;
+  --background: #101218;
+  --panel: #171b23;
+  --line: #303746;
+  --text: #f1f3f8;
+  --muted: #b1bacb;
+  --mint: #9deac9;
+  --red: #ffaeab;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: var(--background);
+  color: var(--text);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+.masthead {
+  min-height: 70px;
+  padding: 16px max(24px, calc((100vw - 1024px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 750; }
+.mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  background: var(--mint);
+  color: #11221d;
+  border-radius: 8px;
+}
+.environment { color: var(--muted); font-size: .82rem; text-align: right; }
+main { width: min(1024px, calc(100% - 48px)); margin: 44px auto 64px; }
+h1, h2, h3, p { margin: 0; }
+.title h1 { margin: 6px 0 8px; font-size: clamp(2rem, 5vw, 3.4rem); letter-spacing: -.055em; line-height: 1.08; }
+.title > p:last-child, .decision p:last-child { color: var(--muted); line-height: 1.55; }
+.eyebrow { text-transform: uppercase; font-size: .72rem; font-weight: 750; letter-spacing: .12em; color: var(--mint); }
+.switcher { display: flex; gap: 8px; margin-top: 26px; flex-wrap: wrap; }
+button {
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 650;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 15px;
+  cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--mint); }
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+button:disabled { opacity: .55; cursor: default; }
+.switcher [aria-pressed="true"] { background: #273343; border-color: #64819c; }
+#feedback { color: var(--red); margin-top: 12px; }
+#feedback:empty { margin-top: 0; }
+.decision {
+  margin: 16px 0;
+  padding: 23px 25px;
+  background: #16251f;
+  border: 1px solid #426e5b;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.decision[data-state="blocked"] { background: #271c24; border-color: #824b5b; }
+.decision[data-state="blocked"] .eyebrow, .fail { color: var(--red); }
+.decision h2 { margin: 5px 0 7px; font-size: clamp(1.35rem, 3vw, 1.9rem); line-height: 1.2; letter-spacing: -.025em; }
+.primary { background: var(--mint); color: #11221d; border-color: transparent; flex-shrink: 0; }
+.panel { margin: 12px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.panel-heading, summary { padding: 17px 21px; }
+.panel-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.panel-heading h2 { font-size: 1.05rem; }
+.panel-heading p, .endpoint, #changes-count, #model, #export-note { color: var(--muted); font-size: .82rem; }
+.requirement {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(190px, auto);
+  gap: 8px 16px;
+  border-top: 1px solid var(--line);
+  padding: 14px 21px;
+}
+.requirement h3 { font-size: .98rem; margin-bottom: 4px; }
+.result { text-align: right; font-size: .86rem; }
+.result strong { display: block; margin-bottom: 4px; }
+.pass { color: var(--mint); }
+blockquote { margin: 8px 21px; border-left: 2px solid #62768e; padding: 4px 12px; color: #d4deef; line-height: 1.55; }
+.requirement blockquote { grid-column: 1 / -1; margin: 3px 0 0; font-size: .88rem; }
+summary { cursor: pointer; font-weight: 650; }
+#changes-count { margin-left: 7px; font-weight: 400; }
+#rules { line-height: 1.55; margin: 12px 21px; padding-left: 20px; overflow-wrap: anywhere; }
+#model { padding: 0 21px 17px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+th, td { padding: 9px 15px; text-align: left; border-top: 1px solid var(--line); }
+.export { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+@media (max-width: 560px) {
+  main { width: calc(100% - 32px); margin-top: 32px; }
+  .masthead { padding: 12px 16px; }
+  .decision { flex-direction: column; align-items: flex-start; padding: 18px; }
+  .requirement { grid-template-columns: 1fr; }
+  .result { text-align: left; }
+}
+</style>
+  <script type="application/json" id="replay-data">{"reviews": {"proposed": {"text": "Payments containers may connect only to 10.0.0.0/8 over TCP ports 443 and 5432. Block all other outbound traffic. Simulate in enforce mode.", "rules": ["Workload cgroup/payments · traffic direction: egress.", "Default action: deny.", "Simulation mode: enforce.", "Rule #0 · allow CIDR 10.0.0.0/8 over tcp, ports 443, 5432."], "model": "gemini-3.6-flash", "counts": {"newly_denied": 6, "newly_allowed": 0, "mode_changed": 0, "unchanged": 6, "unresolved": 0}, "failed": ["payments-provider"], "changes": [{"change": "newly_denied", "before": {"subject": "payments", "destination": "10.0.0.53", "port": 53, "protocol": "udp", "decision": "allow", "impact": "allowed", "reason": {"default_action": "allow"}, "trace": []}, "after": {"subject": "payments", "destination": "10.0.0.53", "port": 53, "protocol": "udp", "decision": "deny", "impact": "blocked", "reason": {"default_action": "deny"}, "trace": [{"rule_index": 0, "matched": false, "reason": "protocol_miss"}]}}, {"change": "newly_denied", "before": {"subject": "payments", "destination": "8.8.8.8", "port": 443, "protocol": "tcp", "decision": "allow", "impact": "allowed", "reason": {"default_action": "allow"}, "trace": []}, "after": {"subject": "payments", "destination": "8.8.8.8", "port": 443, "protocol": "tcp", "decision": "deny", "impact": "blocked", "reason": {"default_action": "deny"}, "trace": [{"rule_index": 0, "matched": false, "reason": "cidr_miss"}]}}, {"change": "newly_denied", "before": {"subject": "payments", "destination": "192.0.2.10", "port": 443, "protocol": "tcp", "hostname": "api.stripe.com", "decision": "allow", "impact": "allowed", "reason": {"default_action": "allow"}, "trace": []}, "after": {"subject": "payments", "destination": "192.0.2.10", "port": 443, "protocol": "tcp", "hostname": "api.stripe.com", "decision": "deny", "impact": "blocked", "reason": {"default_action": "deny"}, "trace": [{"rule_index": 0, "matched": false, "reason": "cidr_miss"}]}}, {"change": "newly_denied", "before": {"subject": "payments", "destination": "1.1.1.1", "port": 53, "protocol": "udp", "decision": "allow", "impact": "allowed", "reason": {"default_action": "allow"}, "trace": []}, "after": {"subject": "payments", "destination": "1.1.1.1", "port": 53, "protocol": "udp", "decision": "deny", "impact": "blocked", "reason": {"default_action": "deny"}, "trace": [{"rule_index": 0, "matched": false, "reason": "protocol_miss"}]}}, {"change": "newly_denied", "before": {"subject": "payments", "destination": "169.254.169.254", "port": 80, "protocol": "tcp", "decision": "allow", "impact": "allowed", "reason": {"default_action": "allow"}, "trace": []}, "after": {"subject": "payments", "destination": "169.254.169.254", "port": 80, "protocol": "tcp", "decision": "deny", "impact": "blocked", "reason": {"default_action": "deny"}, "trace": [{"rule_index": 0, "matched": false, "reason": "port_miss"}]}}, {"change": "newly_denied", "before": {"subject": "payments", "destination": "192.0.2.20", "port": 443, "protocol": "tcp", "hostname": "api.github.com", "decision": "allow", "impact": "allowed", "reason": {"default_action": "allow"}, "trace": []}, "after": {"subject": "payments", "destination": "192.0.2.20", "port": 443, "protocol": "tcp", "hostname": "api.github.com", "decision": "deny", "impact": "blocked", "reason": {"default_action": "deny"}, "trace": [{"rule_index": 0, "matched": false, "reason": "cidr_miss"}]}}], "requirements": [{"requirement": {"id": "payments-provider", "description": "Keep the synthetic Stripe connection available.", "subject": "payments", "direction": "egress", "destination": "192.0.2.10", "port": 443, "protocol": "tcp", "expected": "allow"}, "status": "regression", "before": {"decision": "allow", "reason": {"default_action": "allow"}, "trace": []}, "after": {"decision": "deny", "reason": {"default_action": "deny"}, "trace": [{"rule_index": 0, "matched": false, "reason": "cidr_miss"}]}, "explanation": "WOULD BLOCK (enforce simulation) · default action ← «Block all other outbound traffic»", "destination_evidence": []}, {"requirement": {"id": "restrict-external-https", "description": "Block the unrelated external HTTPS connection.", "subject": "payments", "direction": "egress", "destination": "8.8.8.8", "port": 443, "protocol": "tcp", "expected": "deny"}, "status": "now_satisfied", "before": {"decision": "allow", "reason": {"default_action": "allow"}, "trace": []}, "after": {"decision": "deny", "reason": {"default_action": "deny"}, "trace": [{"rule_index": 0, "matched": false, "reason": "cidr_miss"}]}, "explanation": "WOULD BLOCK (enforce simulation) · default action ← «Block all other outbound traffic»", "destination_evidence": []}]}, "corrected": {"text": "Payments containers may connect only to 10.0.0.0/8 over TCP ports 443 and 5432 and to 192.0.2.10/32 over TCP port 443. Block all other outbound traffic. Simulate in enforce mode.", "rules": ["Workload cgroup/payments · traffic direction: egress.", "Default action: deny.", "Simulation mode: enforce.", "Rule #0 · allow CIDR 10.0.0.0/8 over tcp, ports 443, 5432.", "Rule #1 · allow CIDR 192.0.2.10/32 over tcp, ports 443."], "model": "gemini-3.6-flash", "counts": {"newly_denied": 5, "newly_allowed": 0, "mode_changed": 0, "unchanged": 7, "unresolved": 0}, "failed": [], "changes": [{"change": "newly_denied", "before": {"subject": "payments", "destination": "10.0.0.53", "port": 53, "protocol": "udp", "decision": "allow", "impact": "allowed", "reason": {"default_action": "allow"}, "trace": []}, "after": {"subject": "payments", "destination": "10.0.0.53", "port": 53, "protocol": "udp", "decision": "deny", "impact": "blocked", "reason": {"default_action": "deny"}, "trace": [{"rule_index": 0, "matched": false, "reason": "protocol_miss"}, {"rule_index": 1, "matched": false, "reason": "protocol_miss"}]}}, {"change": "newly_denied", "before": {"subject": "payments", "destination": "8.8.8.8", "port": 443, "protocol": "tcp", "decision": "allow", "impact": "allowed", "reason": {"default_action": "allow"}, "trace": []}, "after": {"subject": "payments", "destination": "8.8.8.8", "port": 443, "protocol": "tcp", "decision": "deny", "impact": "blocked", "reason": {"default_action": "deny"}, "trace": [{"rule_index": 0, "matched": false, "reason": "cidr_miss"}, {"rule_index": 1, "matched": false, "reason": "cidr_miss"}]}}, {"change": "newly_denied", "before": {"subject": "payments", "destination": "1.1.1.1", "port": 53, "protocol": "udp", "decision": "allow", "impact": "allowed", "reason": {"default_action": "allow"}, "trace": []}, "after": {"subject": "payments", "destination": "1.1.1.1", "port": 53, "protocol": "udp", "decision": "deny", "impact": "blocked", "reason": {"default_action": "deny"}, "trace": [{"rule_index": 0, "matched": false, "reason": "protocol_miss"}, {"rule_index": 1, "matched": false, "reason": "protocol_miss"}]}}, {"change": "newly_denied", "before": {"subject": "payments", "destination": "169.254.169.254", "port": 80, "protocol": "tcp", "decision": "allow", "impact": "allowed", "reason": {"default_action": "allow"}, "trace": []}, "after": {"subject": "payments", "destination": "169.254.169.254", "port": 80, "protocol": "tcp", "decision": "deny", "impact": "blocked", "reason": {"default_action": "deny"}, "trace": [{"rule_index": 0, "matched": false, "reason": "port_miss"}, {"rule_index": 1, "matched": false, "reason": "port_miss"}]}}, {"change": "newly_denied", "before": {"subject": "payments", "destination": "192.0.2.20", "port": 443, "protocol": "tcp", "hostname": "api.github.com", "decision": "allow", "impact": "allowed", "reason": {"default_action": "allow"}, "trace": []}, "after": {"subject": "payments", "destination": "192.0.2.20", "port": 443, "protocol": "tcp", "hostname": "api.github.com", "decision": "deny", "impact": "blocked", "reason": {"default_action": "deny"}, "trace": [{"rule_index": 0, "matched": false, "reason": "cidr_miss"}, {"rule_index": 1, "matched": false, "reason": "cidr_miss"}]}}], "requirements": [{"requirement": {"id": "payments-provider", "description": "Keep the synthetic Stripe connection available.", "subject": "payments", "direction": "egress", "destination": "192.0.2.10", "port": 443, "protocol": "tcp", "expected": "allow"}, "status": "passed", "before": {"decision": "allow", "reason": {"default_action": "allow"}, "trace": []}, "after": {"decision": "allow", "reason": {"rule_index": 1, "rule_effect": "allow"}, "trace": [{"rule_index": 0, "matched": false, "reason": "cidr_miss"}, {"rule_index": 1, "matched": true, "reason": "matched"}]}, "explanation": "ALLOWED · rule #1 ← «may connect only to»", "destination_evidence": ["192.0.2.10/32"]}, {"requirement": {"id": "restrict-external-https", "description": "Block the unrelated external HTTPS connection.", "subject": "payments", "direction": "egress", "destination": "8.8.8.8", "port": 443, "protocol": "tcp", "expected": "deny"}, "status": "now_satisfied", "before": {"decision": "allow", "reason": {"default_action": "allow"}, "trace": []}, "after": {"decision": "deny", "reason": {"default_action": "deny"}, "trace": [{"rule_index": 0, "matched": false, "reason": "cidr_miss"}, {"rule_index": 1, "matched": false, "reason": "cidr_miss"}]}, "explanation": "WOULD BLOCK (enforce simulation) · default action ← «Block all other outbound traffic.»", "destination_evidence": []}]}}, "decisions": {"proposed": {"report": "# Sudo Audit policy review\n\n**Outcome: Blocked**\n\nEvidence quotes · English translation of the Spanish source.\n\n**Blocking requirements** · payments-provider\n\nWorkload **cgroup/payments** · egress\n\nCurrent policy version `v1:7e6e7c663845` (enforce) → proposed version `v1:d2a26cd3431c` (enforce).\n\n## Required connectivity\n\n**1 of 2 requirements failed.**\n\n| Requirement | Connection | Expected | Current | Proposed | Result | Proposed evidence |\n| --- | --- | --- | --- | --- | --- | --- |\n| payments-provider · Keep the synthetic Stripe connection available. | 192.0.2.10 · 443/tcp | allow | allow | deny | Regression | WOULD BLOCK (enforce simulation) · default action ← «Block all other outbound traffic» |\n| restrict-external-https · Block the unrelated external HTTPS connection. | 8.8.8.8 · 443/tcp | deny | allow | deny | Now satisfied | WOULD BLOCK (enforce simulation) · default action ← «Block all other outbound traffic» |\n\n## Changes in sampled traffic\n\n**6 newly denied · 0 newly allowed** · 0 mode-only changes · 6 unchanged · 0 not evaluated\n\nCounts describe the supplied traffic sample. In audit mode, a denial would be logged.\n\n\u003cdetails>\n\u003csummary>Connection changes and proposed decisions\u003c/summary>\n\n| Connection | Current impact | Proposed impact | Proposed evidence |\n| --- | --- | --- | --- |\n| 10.0.0.53 · 53/udp | allowed | blocked | WOULD BLOCK (enforce simulation) · default action ← «Block all other outbound traffic» |\n| 8.8.8.8 · 443/tcp | allowed | blocked | WOULD BLOCK (enforce simulation) · default action ← «Block all other outbound traffic» |\n| api.stripe.com (192.0.2.10) · 443/tcp | allowed | blocked | WOULD BLOCK (enforce simulation) · default action ← «Block all other outbound traffic» |\n| 1.1.1.1 · 53/udp | allowed | blocked | WOULD BLOCK (enforce simulation) · default action ← «Block all other outbound traffic» |\n| 169.254.169.254 · 80/tcp | allowed | blocked | WOULD BLOCK (enforce simulation) · default action ← «Block all other outbound traffic» |\n| api.github.com (192.0.2.20) · 443/tcp | allowed | blocked | WOULD BLOCK (enforce simulation) · default action ← «Block all other outbound traffic» |\n\n\u003c/details>\n\n## Audit references\n\n- Simulation hash `da783fc3996a42f8759e792a04c08bd29feed6675cd5535c3e4b7c698b41f490`\n- Decision hash `f348939f1bcf41155369a2aeb58a5be13a63698e0d62d94be906e678a4c7c2bc`\n", "audit": "{\"comparison\": {\"baseline\": {\"apiVersion\": \"policy.example/v1\", \"kind\": \"NetworkPolicy\", \"metadata\": {\"name\": \"payments-current\"}, \"spec\": {\"defaultAction\": \"allow\", \"direction\": \"egress\", \"mode\": \"enforce\", \"rules\": [], \"subject\": {\"name\": \"payments\", \"type\": \"cgroup\"}}}, \"baseline_mode\": \"enforce\", \"baseline_version\": \"v1:7e6e7c663845\", \"changes\": [{\"after\": {\"decision\": \"deny\", \"destination\": \"10.0.0.53\", \"impact\": \"blocked\", \"port\": 53, \"protocol\": \"udp\", \"reason\": {\"default_action\": \"deny\"}, \"subject\": \"payments\", \"trace\": [{\"matched\": false, \"reason\": \"protocol_miss\", \"rule_index\": 0}]}, \"before\": {\"decision\": \"allow\", \"destination\": \"10.0.0.53\", \"impact\": \"allowed\", \"port\": 53, \"protocol\": \"udp\", \"reason\": {\"default_action\": \"allow\"}, \"subject\": \"payments\", \"trace\": []}, \"change\": \"newly_denied\"}, {\"after\": {\"decision\": \"deny\", \"destination\": \"8.8.8.8\", \"impact\": \"blocked\", \"port\": 443, \"protocol\": \"tcp\", \"reason\": {\"default_action\": \"deny\"}, \"subject\": \"payments\", \"trace\": [{\"matched\": false, \"reason\": \"cidr_miss\", \"rule_index\": 0}]}, \"before\": {\"decision\": \"allow\", \"destination\": \"8.8.8.8\", \"impact\": \"allowed\", \"port\": 443, \"protocol\": \"tcp\", \"reason\": {\"default_action\": \"allow\"}, \"subject\": \"payments\", \"trace\": []}, \"change\": \"newly_denied\"}, {\"after\": {\"decision\": \"deny\", \"destination\": \"192.0.2.10\", \"hostname\": \"api.stripe.com\", \"impact\": \"blocked\", \"port\": 443, \"protocol\": \"tcp\", \"reason\": {\"default_action\": \"deny\"}, \"subject\": \"payments\", \"trace\": [{\"matched\": false, \"reason\": \"cidr_miss\", \"rule_index\": 0}]}, \"before\": {\"decision\": \"allow\", \"destination\": \"192.0.2.10\", \"hostname\": \"api.stripe.com\", \"impact\": \"allowed\", \"port\": 443, \"protocol\": \"tcp\", \"reason\": {\"default_action\": \"allow\"}, \"subject\": \"payments\", \"trace\": []}, \"change\": \"newly_denied\"}, {\"after\": {\"decision\": \"deny\", \"destination\": \"1.1.1.1\", \"impact\": \"blocked\", \"port\": 53, \"protocol\": \"udp\", \"reason\": {\"default_action\": \"deny\"}, \"subject\": \"payments\", \"trace\": [{\"matched\": false, \"reason\": \"protocol_miss\", \"rule_index\": 0}]}, \"before\": {\"decision\": \"allow\", \"destination\": \"1.1.1.1\", \"impact\": \"allowed\", \"port\": 53, \"protocol\": \"udp\", \"reason\": {\"default_action\": \"allow\"}, \"subject\": \"payments\", \"trace\": []}, \"change\": \"newly_denied\"}, {\"after\": {\"decision\": \"deny\", \"destination\": \"169.254.169.254\", \"impact\": \"blocked\", \"port\": 80, \"protocol\": \"tcp\", \"reason\": {\"default_action\": \"deny\"}, \"subject\": \"payments\", \"trace\": [{\"matched\": false, \"reason\": \"port_miss\", \"rule_index\": 0}]}, \"before\": {\"decision\": \"allow\", \"destination\": \"169.254.169.254\", \"impact\": \"allowed\", \"port\": 80, \"protocol\": \"tcp\", \"reason\": {\"default_action\": \"allow\"}, \"subject\": \"payments\", \"trace\": []}, \"change\": \"newly_denied\"}, {\"after\": {\"decision\": \"deny\", \"destination\": \"192.0.2.20\", \"hostname\": \"api.github.com\", \"impact\": \"blocked\", \"port\": 443, \"protocol\": \"tcp\", \"reason\": {\"default_action\": \"deny\"}, \"subject\": \"payments\", \"trace\": [{\"matched\": false, \"reason\": \"cidr_miss\", \"rule_index\": 0}]}, \"before\": {\"decision\": \"allow\", \"destination\": \"192.0.2.20\", \"hostname\": \"api.github.com\", \"impact\": \"allowed\", \"port\": 443, \"protocol\": \"tcp\", \"reason\": {\"default_action\": \"allow\"}, \"subject\": \"payments\", \"trace\": []}, \"change\": \"newly_denied\"}], \"counts\": {\"mode_changed\": 0, \"newly_allowed\": 0, \"newly_denied\": 6, \"unchanged\": 6, \"unresolved\": 0}, \"failed_requirements\": [\"payments-provider\"], \"proposed_mode\": \"enforce\", \"requirements\": [{\"after\": {\"decision\": \"deny\", \"reason\": {\"default_action\": \"deny\"}, \"trace\": [{\"matched\": false, \"reason\": \"cidr_miss\", \"rule_index\": 0}]}, \"before\": {\"decision\": \"allow\", \"reason\": {\"default_action\": \"allow\"}, \"trace\": []}, \"requirement\": {\"description\": \"Keep the synthetic Stripe connection available.\", \"destination\": \"192.0.2.10\", \"direction\": \"egress\", \"expected\": \"allow\", \"id\": \"payments-provider\", \"port\": 443, \"protocol\": \"tcp\", \"subject\": \"payments\"}, \"status\": \"regression\"}, {\"after\": {\"decision\": \"deny\", \"reason\": {\"default_action\": \"deny\"}, \"trace\": [{\"matched\": false, \"reason\": \"cidr_miss\", \"rule_index\": 0}]}, \"before\": {\"decision\": \"allow\", \"reason\": {\"default_action\": \"allow\"}, \"trace\": []}, \"requirement\": {\"description\": \"Block the unrelated external HTTPS connection.\", \"destination\": \"8.8.8.8\", \"direction\": \"egress\", \"expected\": \"deny\", \"id\": \"restrict-external-https\", \"port\": 443, \"protocol\": \"tcp\", \"subject\": \"payments\"}, \"status\": \"now_satisfied\"}]}, \"event\": \"policy_simulated\", \"hash\": \"da783fc3996a42f8759e792a04c08bd29feed6675cd5535c3e4b7c698b41f490\", \"model\": \"gemini-3.6-flash\", \"policy\": {\"apiVersion\": \"policy.example/v1\", \"kind\": \"NetworkPolicy\", \"metadata\": {\"name\": \"payments-policy\"}, \"spec\": {\"defaultAction\": \"deny\", \"direction\": \"egress\", \"mode\": \"enforce\", \"rules\": [{\"destination\": {\"cidr\": \"10.0.0.0/8\"}, \"effect\": \"allow\", \"ports\": [443, 5432], \"protocols\": [\"tcp\"]}], \"subject\": {\"name\": \"payments\", \"type\": \"cgroup\"}}}, \"policy_version\": \"v1:d2a26cd3431c\", \"previous_hash\": \"0000000000000000000000000000000000000000000000000000000000000000\", \"response_hash\": \"97d5ebed5a90226b2fb40b8b63d565d9303eda3d61176f0f5749d2868904feac\", \"timestamp\": \"2026-12-05T02:07:23.451915+00:00\"}\n{\"event\": \"approval_blocked\", \"failed_requirements\": [\"payments-provider\"], \"hash\": \"f348939f1bcf41155369a2aeb58a5be13a63698e0d62d94be906e678a4c7c2bc\", \"policy_version\": \"v1:d2a26cd3431c\", \"previous_hash\": \"da783fc3996a42f8759e792a04c08bd29feed6675cd5535c3e4b7c698b41f490\", \"simulation_hash\": \"da783fc3996a42f8759e792a04c08bd29feed6675cd5535c3e4b7c698b41f490\", \"timestamp\": \"2026-12-05T02:07:23.452291+00:00\"}\n", "hash": "f348939f1bcf41155369a2aeb58a5be13a63698e0d62d94be906e678a4c7c2bc"}, "corrected": {"report": "# Sudo Audit policy review\n\n**Outcome: Approved**\n\nEvidence quotes · English translation of the Spanish source.\n\nWorkload **cgroup/payments** · egress\n\nCurrent policy version `v1:7e6e7c663845` (enforce) → proposed version `v1:32b4f2e7f360` (enforce).\n\n## Required connectivity\n\n**0 of 2 requirements failed.**\n\n| Requirement | Connection | Expected | Current | Proposed | Result | Proposed evidence |\n| --- | --- | --- | --- | --- | --- | --- |\n| payments-provider · Keep the synthetic Stripe connection available. | 192.0.2.10 · 443/tcp | allow | allow | allow | Passed | ALLOWED · rule #1 ← «may connect only to» · Destination evidence «192.0.2.10/32» |\n| restrict-external-https · Block the unrelated external HTTPS connection. | 8.8.8.8 · 443/tcp | deny | allow | deny | Now satisfied | WOULD BLOCK (enforce simulation) · default action ← «Block all other outbound traffic.» |\n\n## Changes in sampled traffic\n\n**5 newly denied · 0 newly allowed** · 0 mode-only changes · 7 unchanged · 0 not evaluated\n\nCounts describe the supplied traffic sample. In audit mode, a denial would be logged.\n\n\u003cdetails>\n\u003csummary>Connection changes and proposed decisions\u003c/summary>\n\n| Connection | Current impact | Proposed impact | Proposed evidence |\n| --- | --- | --- | --- |\n| 10.0.0.53 · 53/udp | allowed | blocked | WOULD BLOCK (enforce simulation) · default action ← «Block all other outbound traffic.» |\n| 8.8.8.8 · 443/tcp | allowed | blocked | WOULD BLOCK (enforce simulation) · default action ← «Block all other outbound traffic.» |\n| 1.1.1.1 · 53/udp | allowed | blocked | WOULD BLOCK (enforce simulation) · default action ← «Block all other outbound traffic.» |\n| 169.254.169.254 · 80/tcp | allowed | blocked | WOULD BLOCK (enforce simulation) · default action ← «Block all other outbound traffic.» |\n| api.github.com (192.0.2.20) · 443/tcp | allowed | blocked | WOULD BLOCK (enforce simulation) · default action ← «Block all other outbound traffic.» |\n\n\u003c/details>\n\n## Audit references\n\n- Simulation hash `ca84ba13da9a0cae8e6309f4057a7978be2151065328c54f6a66ba01a0f2bb0e`\n- Decision hash `553d82bee086f8f532dfbad5587af3f317c0831944ec3473db50aea271fe6725`\n- Review method · interactive\n", "audit": "{\"comparison\": {\"baseline\": {\"apiVersion\": \"policy.example/v1\", \"kind\": \"NetworkPolicy\", \"metadata\": {\"name\": \"payments-current\"}, \"spec\": {\"defaultAction\": \"allow\", \"direction\": \"egress\", \"mode\": \"enforce\", \"rules\": [], \"subject\": {\"name\": \"payments\", \"type\": \"cgroup\"}}}, \"baseline_mode\": \"enforce\", \"baseline_version\": \"v1:7e6e7c663845\", \"changes\": [{\"after\": {\"decision\": \"deny\", \"destination\": \"10.0.0.53\", \"impact\": \"blocked\", \"port\": 53, \"protocol\": \"udp\", \"reason\": {\"default_action\": \"deny\"}, \"subject\": \"payments\", \"trace\": [{\"matched\": false, \"reason\": \"protocol_miss\", \"rule_index\": 0}, {\"matched\": false, \"reason\": \"protocol_miss\", \"rule_index\": 1}]}, \"before\": {\"decision\": \"allow\", \"destination\": \"10.0.0.53\", \"impact\": \"allowed\", \"port\": 53, \"protocol\": \"udp\", \"reason\": {\"default_action\": \"allow\"}, \"subject\": \"payments\", \"trace\": []}, \"change\": \"newly_denied\"}, {\"after\": {\"decision\": \"deny\", \"destination\": \"8.8.8.8\", \"impact\": \"blocked\", \"port\": 443, \"protocol\": \"tcp\", \"reason\": {\"default_action\": \"deny\"}, \"subject\": \"payments\", \"trace\": [{\"matched\": false, \"reason\": \"cidr_miss\", \"rule_index\": 0}, {\"matched\": false, \"reason\": \"cidr_miss\", \"rule_index\": 1}]}, \"before\": {\"decision\": \"allow\", \"destination\": \"8.8.8.8\", \"impact\": \"allowed\", \"port\": 443, \"protocol\": \"tcp\", \"reason\": {\"default_action\": \"allow\"}, \"subject\": \"payments\", \"trace\": []}, \"change\": \"newly_denied\"}, {\"after\": {\"decision\": \"deny\", \"destination\": \"1.1.1.1\", \"impact\": \"blocked\", \"port\": 53, \"protocol\": \"udp\", \"reason\": {\"default_action\": \"deny\"}, \"subject\": \"payments\", \"trace\": [{\"matched\": false, \"reason\": \"protocol_miss\", \"rule_index\": 0}, {\"matched\": false, \"reason\": \"protocol_miss\", \"rule_index\": 1}]}, \"before\": {\"decision\": \"allow\", \"destination\": \"1.1.1.1\", \"impact\": \"allowed\", \"port\": 53, \"protocol\": \"udp\", \"reason\": {\"default_action\": \"allow\"}, \"subject\": \"payments\", \"trace\": []}, \"change\": \"newly_denied\"}, {\"after\": {\"decision\": \"deny\", \"destination\": \"169.254.169.254\", \"impact\": \"blocked\", \"port\": 80, \"protocol\": \"tcp\", \"reason\": {\"default_action\": \"deny\"}, \"subject\": \"payments\", \"trace\": [{\"matched\": false, \"reason\": \"port_miss\", \"rule_index\": 0}, {\"matched\": false, \"reason\": \"port_miss\", \"rule_index\": 1}]}, \"before\": {\"decision\": \"allow\", \"destination\": \"169.254.169.254\", \"impact\": \"allowed\", \"port\": 80, \"protocol\": \"tcp\", \"reason\": {\"default_action\": \"allow\"}, \"subject\": \"payments\", \"trace\": []}, \"change\": \"newly_denied\"}, {\"after\": {\"decision\": \"deny\", \"destination\": \"192.0.2.20\", \"hostname\": \"api.github.com\", \"impact\": \"blocked\", \"port\": 443, \"protocol\": \"tcp\", \"reason\": {\"default_action\": \"deny\"}, \"subject\": \"payments\", \"trace\": [{\"matched\": false, \"reason\": \"cidr_miss\", \"rule_index\": 0}, {\"matched\": false, \"reason\": \"cidr_miss\", \"rule_index\": 1}]}, \"before\": {\"decision\": \"allow\", \"destination\": \"192.0.2.20\", \"hostname\": \"api.github.com\", \"impact\": \"allowed\", \"port\": 443, \"protocol\": \"tcp\", \"reason\": {\"default_action\": \"allow\"}, \"subject\": \"payments\", \"trace\": []}, \"change\": \"newly_denied\"}], \"counts\": {\"mode_changed\": 0, \"newly_allowed\": 0, \"newly_denied\": 5, \"unchanged\": 7, \"unresolved\": 0}, \"failed_requirements\": [], \"proposed_mode\": \"enforce\", \"requirements\": [{\"after\": {\"decision\": \"allow\", \"reason\": {\"rule_effect\": \"allow\", \"rule_index\": 1}, \"trace\": [{\"matched\": false, \"reason\": \"cidr_miss\", \"rule_index\": 0}, {\"matched\": true, \"reason\": \"matched\", \"rule_index\": 1}]}, \"before\": {\"decision\": \"allow\", \"reason\": {\"default_action\": \"allow\"}, \"trace\": []}, \"requirement\": {\"description\": \"Keep the synthetic Stripe connection available.\", \"destination\": \"192.0.2.10\", \"direction\": \"egress\", \"expected\": \"allow\", \"id\": \"payments-provider\", \"port\": 443, \"protocol\": \"tcp\", \"subject\": \"payments\"}, \"status\": \"passed\"}, {\"after\": {\"decision\": \"deny\", \"reason\": {\"default_action\": \"deny\"}, \"trace\": [{\"matched\": false, \"reason\": \"cidr_miss\", \"rule_index\": 0}, {\"matched\": false, \"reason\": \"cidr_miss\", \"rule_index\": 1}]}, \"before\": {\"decision\": \"allow\", \"reason\": {\"default_action\": \"allow\"}, \"trace\": []}, \"requirement\": {\"description\": \"Block the unrelated external HTTPS connection.\", \"destination\": \"8.8.8.8\", \"direction\": \"egress\", \"expected\": \"deny\", \"id\": \"restrict-external-https\", \"port\": 443, \"protocol\": \"tcp\", \"subject\": \"payments\"}, \"status\": \"now_satisfied\"}]}, \"event\": \"policy_simulated\", \"hash\": \"ca84ba13da9a0cae8e6309f4057a7978be2151065328c54f6a66ba01a0f2bb0e\", \"model\": \"gemini-3.6-flash\", \"policy\": {\"apiVersion\": \"policy.example/v1\", \"kind\": \"NetworkPolicy\", \"metadata\": {\"name\": \"payments\"}, \"spec\": {\"defaultAction\": \"deny\", \"direction\": \"egress\", \"mode\": \"enforce\", \"rules\": [{\"destination\": {\"cidr\": \"10.0.0.0/8\"}, \"effect\": \"allow\", \"ports\": [443, 5432], \"protocols\": [\"tcp\"]}, {\"destination\": {\"cidr\": \"192.0.2.10/32\"}, \"effect\": \"allow\", \"ports\": [443], \"protocols\": [\"tcp\"]}], \"subject\": {\"name\": \"payments\", \"type\": \"cgroup\"}}}, \"policy_version\": \"v1:32b4f2e7f360\", \"previous_hash\": \"0000000000000000000000000000000000000000000000000000000000000000\", \"response_hash\": \"a5796fbcddd1b917fcb4f5f38966656e2b64fd1209d36c715036eee56724b3a5\", \"timestamp\": \"2026-12-05T02:07:23.453117+00:00\"}\n{\"approval_method\": \"interactive\", \"approver\": \"demo-reviewer\", \"event\": \"policy_approved\", \"hash\": \"553d82bee086f8f532dfbad5587af3f317c0831944ec3473db50aea271fe6725\", \"policy_version\": \"v1:32b4f2e7f360\", \"previous_hash\": \"ca84ba13da9a0cae8e6309f4057a7978be2151065328c54f6a66ba01a0f2bb0e\", \"simulation_hash\": \"ca84ba13da9a0cae8e6309f4057a7978be2151065328c54f6a66ba01a0f2bb0e\", \"timestamp\": \"2026-12-05T02:07:23.453479+00:00\"}\n", "hash": "553d82bee086f8f532dfbad5587af3f317c0831944ec3473db50aea271fe6725"}}}</script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="mark" aria-hidden="true">✓</span> Sudo Audit</div>
+    <span class="environment">Simulation · Synthetic traffic</span>
+  </header>
+  <main>
+    <div class="title">
+      <p class="eyebrow">Network policy review</p>
+      <h1>Protect the payments connection.</h1>
+      <p>Review a change to outbound network access before it reaches production.</p>
+    </div>
+    <nav class="switcher" aria-label="Review proposals">
+      <button type="button" id="proposed" aria-pressed="true" disabled>Original proposal</button>
+      <button type="button" id="corrected" aria-pressed="false" disabled>Corrected proposal</button>
+    </nav>
+    <p id="feedback" role="status">Loading the recorded review…</p>
+    <div id="review" hidden>
+      <section class="decision" id="decision" aria-labelledby="decision-title">
+        <div>
+          <p class="eyebrow" id="decision-label"></p>
+          <h2 id="decision-title" tabindex="-1"></h2>
+          <p id="decision-detail"></p>
+        </div>
+        <button type="button" id="next" class="primary"></button>
+      </section>
+      <section class="panel" aria-labelledby="requirements-title">
+        <div class="panel-heading"><h2 id="requirements-title">Required connectivity</h2><p id="summary"></p></div>
+        <div id="requirements"></div>
+      </section>
+      <section class="panel" aria-label="Sample changes">
+        <details>
+          <summary>Changes in sampled traffic <span id="changes-count"></span></summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Connection</th><th scope="col">Current</th><th scope="col">Proposed</th></tr></thead>
+              <tbody id="changes"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+      <section class="panel" aria-label="Policy source">
+        <details>
+          <summary>Policy text and interpreted rules</summary>
+          <blockquote id="source"></blockquote>
+          <ul id="rules"></ul>
+          <p id="model"></p>
+        </details>
+      </section>
+      <section class="export" aria-label="Review downloads">
+        <button type="button" id="report">Download Markdown report</button>
+        <button type="button" id="audit">Download audit log</button>
+        <span id="export-note"></span>
+      </section>
+    </div>
+  </main>
+<script>
+"use strict";
+
+const get = (id) => document.getElementById(id);
+const embedded = get("replay-data");
+const replay = embedded ? JSON.parse(embedded.textContent) : null;
+const choices = ["proposed", "corrected"];
+const reviews = {};
+const decisions = {};
+const names = {
+  "payments-provider": "Stripe must stay reachable",
+  "restrict-external-https": "Unrelated external HTTPS must be blocked",
+};
+let selected = "proposed";
+let busy = false;
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+async function request(path, options) {
+  const response = await fetch(path, options);
+  if (!response.ok) throw new Error("The review could not be completed. Try again.");
+  return response.json();
+}
+
+function render(focus = false) {
+  const review = reviews[selected];
+  const blocked = review.failed.length > 0;
+  const approved = !blocked && Boolean(decisions[selected]);
+  const passing = review.requirements.length - review.failed.length;
+  get("review").hidden = false;
+  for (const choice of choices) {
+    get(choice).setAttribute("aria-pressed", String(choice === selected));
+    get(choice).disabled = busy;
+  }
+  get("decision").dataset.state = blocked ? "blocked" : "clear";
+  get("decision-label").textContent = blocked ? "Approval blocked" : approved ? "Approved in simulation" : "Ready for review";
+  get("decision-title").textContent = blocked ? "Stripe would lose connectivity." : "Stripe stays reachable.";
+  get("decision-detail").textContent = blocked
+    ? "The policy allows only private-network traffic. Stripe is outside that network, so the default rule blocks it."
+    : "The targeted exception preserves Stripe access and keeps unrelated external HTTPS blocked.";
+  get("next").textContent = blocked ? "Try corrected proposal" : "Approve in simulation";
+  get("next").hidden = approved;
+  get("next").disabled = busy;
+  get("summary").textContent = `${passing} of ${review.requirements.length} requirements passed`;
+  get("requirements").replaceChildren(...review.requirements.map((item) => {
+    const requirement = item.requirement;
+    const failed = item.after.decision !== requirement.expected;
+    const row = element("article", "", "requirement");
+    const name = element("div", "");
+    name.append(
+      element("h3", names[requirement.id] || requirement.description),
+      element("p", `${requirement.destination} · ${requirement.protocol.toUpperCase()} ${requirement.port}`, "endpoint"),
+    );
+    const result = element("div", "", "result");
+    result.append(
+      element("strong", failed ? "Failed" : "Passed", failed ? "fail" : "pass"),
+      element("span", `Current ${item.before.decision} → Proposed ${item.after.decision}`),
+    );
+    const evidence = [item.explanation, ...item.destination_evidence.map((quote) => `«${quote}»`)];
+    row.append(name, result, element("blockquote", evidence.join(" · ")));
+    return row;
+  }));
+  get("changes-count").textContent = `${review.counts.newly_denied} newly denied`;
+  get("changes").replaceChildren(...review.changes.map(({ before, after }) => {
+    const row = document.createElement("tr");
+    const endpoint = after.hostname || after.destination;
+    row.append(
+      element("td", `${endpoint} · ${after.port}/${after.protocol}`),
+      element("td", before.impact),
+      element("td", after.impact),
+    );
+    return row;
+  }));
+  get("source").textContent = review.text;
+  get("rules").replaceChildren(...review.rules.map((rule) => element("li", rule)));
+  get("model").textContent = `Recorded response · ${review.model} · Policy and evidence translated from Spanish`;
+  get("report").disabled = busy || (!blocked && !approved);
+  get("audit").disabled = get("report").disabled;
+  get("export-note").textContent = !blocked && !approved ? "Complete the demo approval to export this review." : "";
+  if (focus) get("decision-title").focus();
+}
+
+function select(choice) {
+  selected = choice;
+  get("feedback").textContent = "";
+  render(true);
+}
+
+async function operate(action) {
+  busy = true;
+  get("feedback").textContent = "";
+  render();
+  try {
+    await action();
+  } catch (error) {
+    get("feedback").textContent = error.message;
+  } finally {
+    busy = false;
+    render();
+  }
+}
+
+async function download(kind) {
+  await operate(async () => {
+    const decision = decisions[selected] ||= replay
+      ? replay.decisions[selected]
+      : await request(`/api/reviews/${selected}/decision`);
+    const extension = kind === "report" ? "md" : "jsonl";
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([decision[kind]], {type: "text/plain;charset=utf-8"}));
+    link.download = `payments-${selected}.${extension}`;
+    document.body.append(link);
+    link.click();
+    setTimeout(() => { URL.revokeObjectURL(link.href); link.remove(); }, 1000);
+  });
+}
+
+for (const choice of choices) get(choice).addEventListener("click", () => select(choice));
+get("next").addEventListener("click", async () => {
+  if (selected === "proposed") {
+    select("corrected");
+    return;
+  }
+  await operate(async () => {
+    decisions.corrected = replay ? replay.decisions.corrected : await request("/api/reviews/corrected/decision", {
+      method: "POST",
+      headers: {"X-Sudo-Audit-Demo": "approve"},
+    });
+  });
+  if (decisions.corrected) get("decision-title").focus();
+});
+get("report").addEventListener("click", () => download("report"));
+get("audit").addEventListener("click", () => download("audit"));
+
+const initial = replay ? Promise.resolve(replay.reviews) : request("/api/reviews");
+initial.then((data) => {
+  Object.assign(reviews, data);
+  get("feedback").textContent = "";
+  render();
+}).catch((error) => {
+  get("feedback").textContent = error.message;
+  for (const choice of choices) get(choice).disabled = true;
+});
+</script>
+</body>
+</html>

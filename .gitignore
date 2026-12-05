@@ -1,3 +1,26 @@
+# Keep submission-only files at the root.
+/*
+!/.gitignore
+!/.env.example
+!/README.md
+!/requirements.txt
+!/index.html
+!/demo/
+!/examples/
+!/policyir/
+!/tests/
+
+# Keep drafts and credentials out of the source folders.
+*.md
+!/README.md
+*.txt
+!/requirements.txt
+*.pem
+*.key
+.aws/
+.agents/
+.codex/
+
 __pycache__/
 *.py[cod]
 *.pyc

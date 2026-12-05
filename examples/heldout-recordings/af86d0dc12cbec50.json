@@ -1,0 +1,49 @@
+{
+  "text_hash": "af86d0dc12cbec502650334a4f85f969a3f5561185bb9d6d0ec1f435f5ba5d74",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 52650,
+    "response_hash": "4166c13356d6c3e2b933248ca7854035311a123deb273899cb6ba575bcb66cf1"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "isolated"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "isolated"
+        },
+        "direction": "ingress",
+        "rules": [],
+        "defaultAction": "deny",
+        "mode": "enforce"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "isolated"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "entrante"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Bloquear todo el tráfico entrante"
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

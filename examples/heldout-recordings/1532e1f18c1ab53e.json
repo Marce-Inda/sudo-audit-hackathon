@@ -1,0 +1,83 @@
+{
+  "text_hash": "1532e1f18c1ab53e8f09283b151993b37200e138e99ea0de6c37d8554c5e1e21",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 48952,
+    "response_hash": "0d5a83bdd31424edea3b08c9e5d2b36ee8d3d7a93151b397c71b867a71c59482"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "notebook-ingress-policy"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "notebook"
+        },
+        "direction": "ingress",
+        "rules": [
+          {
+            "effect": "allow",
+            "destination": {
+              "cidr": "198.51.100.64/26"
+            },
+            "protocols": [
+              "tcp"
+            ],
+            "ports": [
+              8888,
+              8890
+            ]
+          }
+        ],
+        "defaultAction": "deny",
+        "mode": "audit"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "notebook"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "entrada"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "Permitir"
+      },
+      {
+        "path": "spec.rules[0].destination.cidr",
+        "quote": "198.51.100.64/26"
+      },
+      {
+        "path": "spec.rules[0].protocols[0]",
+        "quote": "TCP"
+      },
+      {
+        "path": "spec.rules[0].ports[0]",
+        "quote": "8888"
+      },
+      {
+        "path": "spec.rules[0].ports[1]",
+        "quote": "8890"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Rechazar cualquier otra entrada"
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "text_hash": "6ae3855b96c665be6199c16370094fa87a3786b992f0fff8aa5cdf7a5387478b",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 16915,
+    "response_hash": "9a79d873e4001293acb9acb4703f490cd7d95f140c5444359dd733eaee04ff51"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "artifact-store-egress"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "artifact-store"
+        },
+        "direction": "egress",
+        "rules": [
+          {
+            "effect": "deny",
+            "priority": 10,
+            "destination": {
+              "cidr": "198.51.100.0/24"
+            },
+            "protocols": [
+              "tcp"
+            ],
+            "ports": [
+              443
+            ]
+          },
+          {
+            "effect": "allow",
+            "priority": 30,
+            "destination": {
+              "cidr": "198.51.100.44/32"
+            },
+            "protocols": [
+              "tcp"
+            ],
+            "ports": [
+              443
+            ]
+          }
+        ],
+        "defaultAction": "allow",
+        "mode": "audit"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "artifact-store"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "salida"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "bloquear"
+      },
+      {
+        "path": "spec.rules[0].destination.cidr",
+        "quote": "198.51.100.0/24"
+      },
+      {
+        "path": "spec.rules[0].protocols[0]",
+        "quote": "TCP"
+      },
+      {
+        "path": "spec.rules[0].ports[0]",
+        "quote": "443"
+      },
+      {
+        "path": "spec.rules[0].priority",
+        "quote": "10"
+      },
+      {
+        "path": "spec.rules[1].effect",
+        "quote": "permitir"
+      },
+      {
+        "path": "spec.rules[1].destination.cidr",
+        "quote": "198.51.100.44/32"
+      },
+      {
+        "path": "spec.rules[1].protocols[0]",
+        "quote": "TCP"
+      },
+      {
+        "path": "spec.rules[1].ports[0]",
+        "quote": "443"
+      },
+      {
+        "path": "spec.rules[1].priority",
+        "quote": "30"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Permitir el resto del tráfico saliente."
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

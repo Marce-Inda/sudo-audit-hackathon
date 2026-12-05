@@ -1,0 +1,82 @@
+{
+  "text_hash": "80ac9a2a22c2f61ec9aaff4fd19db0859928f9f983c77d30070d5e6a29909679",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 21999,
+    "response_hash": "7d5c2d7383ce8fd44b8433ad87155e7c3e06636ab961dd688d2345285e3d7f6a"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "gateway"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "gateway"
+        },
+        "direction": "ingress",
+        "rules": [
+          {
+            "effect": "deny",
+            "destination": {
+              "cidr": "192.0.2.18/32"
+            },
+            "protocols": [
+              "udp"
+            ],
+            "ports": [
+              161
+            ]
+          }
+        ],
+        "defaultAction": "allow",
+        "mode": "enforce"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "gateway"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "entrada"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "Bloquear"
+      },
+      {
+        "path": "spec.rules[0].destination.cidr",
+        "quote": "192.0.2.18/32"
+      },
+      {
+        "path": "spec.rules[0].protocols[0]",
+        "quote": "UDP"
+      },
+      {
+        "path": "spec.rules[0].ports[0]",
+        "quote": "161"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Permitir toda otra entrada"
+      },
+      {
+        "path": "spec.mode",
+        "quote": "enforce"
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

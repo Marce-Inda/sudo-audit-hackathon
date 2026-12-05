@@ -1,0 +1,57 @@
+{
+  "text_hash": "6b53a2a888d54e195b7acccaa8f1a392d4bd1cf7a91878a00238843aa10f5205",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 20238,
+    "response_hash": "e262f18dfadaa969ffc02ad879853e546479b5aaf31913e9444de64dbb4c3954"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "observer-policy"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "observer"
+        },
+        "direction": "egress",
+        "rules": [
+          {
+            "effect": "allow"
+          }
+        ],
+        "defaultAction": "allow",
+        "mode": "audit"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "observer"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "saliente"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "Permitir"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Permitir"
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

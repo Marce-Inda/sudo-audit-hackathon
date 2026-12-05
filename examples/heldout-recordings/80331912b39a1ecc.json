@@ -1,0 +1,78 @@
+{
+  "text_hash": "80331912b39a1ecce5175b5e17978d8e0e1bab9321fb8817039598f962cbc8fc",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 7477,
+    "response_hash": "e0e4d7a45492c8bd55cb0ed3b96e0b2bd083428a56c712a983a26360e17f0ebd"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "collector-ingress-policy"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "collector"
+        },
+        "direction": "ingress",
+        "rules": [
+          {
+            "effect": "deny",
+            "destination": {
+              "cidr": "2001:db8:84::/64"
+            },
+            "protocols": [
+              "udp"
+            ],
+            "ports": [
+              6343
+            ]
+          }
+        ],
+        "defaultAction": "allow",
+        "mode": "audit"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "cgroup"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "collector"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "entrada"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "bloquear"
+      },
+      {
+        "path": "spec.rules[0].destination.cidr",
+        "quote": "2001:db8:84::/64"
+      },
+      {
+        "path": "spec.rules[0].protocols[0]",
+        "quote": "UDP"
+      },
+      {
+        "path": "spec.rules[0].ports[0]",
+        "quote": "6343"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Permitir las demás conexiones entrantes."
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

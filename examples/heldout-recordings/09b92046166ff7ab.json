@@ -1,0 +1,53 @@
+{
+  "text_hash": "09b92046166ff7abc839e2d122612bde8fee697d2986eb014892d5fc2084296c",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 20324,
+    "response_hash": "67b8f6e2db29f60dc1d6e5f4ceca2981bdc00524407d4ab7b75f9a1e6fd22761"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "sandbox-egress-deny"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "sandbox"
+        },
+        "direction": "egress",
+        "rules": [],
+        "defaultAction": "deny",
+        "mode": "enforce"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "sandbox"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "saliente"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "bloquear"
+      },
+      {
+        "path": "spec.mode",
+        "quote": "enforce"
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

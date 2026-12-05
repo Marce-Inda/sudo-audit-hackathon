@@ -1,0 +1,107 @@
+:root {
+  color-scheme: dark;
+  --background: #101218;
+  --panel: #171b23;
+  --line: #303746;
+  --text: #f1f3f8;
+  --muted: #b1bacb;
+  --mint: #9deac9;
+  --red: #ffaeab;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: var(--background);
+  color: var(--text);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+.masthead {
+  min-height: 70px;
+  padding: 16px max(24px, calc((100vw - 1024px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 750; }
+.mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  background: var(--mint);
+  color: #11221d;
+  border-radius: 8px;
+}
+.environment { color: var(--muted); font-size: .82rem; text-align: right; }
+main { width: min(1024px, calc(100% - 48px)); margin: 44px auto 64px; }
+h1, h2, h3, p { margin: 0; }
+.title h1 { margin: 6px 0 8px; font-size: clamp(2rem, 5vw, 3.4rem); letter-spacing: -.055em; line-height: 1.08; }
+.title > p:last-child, .decision p:last-child { color: var(--muted); line-height: 1.55; }
+.eyebrow { text-transform: uppercase; font-size: .72rem; font-weight: 750; letter-spacing: .12em; color: var(--mint); }
+.switcher { display: flex; gap: 8px; margin-top: 26px; flex-wrap: wrap; }
+button {
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 650;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 15px;
+  cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--mint); }
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+button:disabled { opacity: .55; cursor: default; }
+.switcher [aria-pressed="true"] { background: #273343; border-color: #64819c; }
+#feedback { color: var(--red); margin-top: 12px; }
+#feedback:empty { margin-top: 0; }
+.decision {
+  margin: 16px 0;
+  padding: 23px 25px;
+  background: #16251f;
+  border: 1px solid #426e5b;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.decision[data-state="blocked"] { background: #271c24; border-color: #824b5b; }
+.decision[data-state="blocked"] .eyebrow, .fail { color: var(--red); }
+.decision h2 { margin: 5px 0 7px; font-size: clamp(1.35rem, 3vw, 1.9rem); line-height: 1.2; letter-spacing: -.025em; }
+.primary { background: var(--mint); color: #11221d; border-color: transparent; flex-shrink: 0; }
+.panel { margin: 12px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.panel-heading, summary { padding: 17px 21px; }
+.panel-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.panel-heading h2 { font-size: 1.05rem; }
+.panel-heading p, .endpoint, #changes-count, #model, #export-note { color: var(--muted); font-size: .82rem; }
+.requirement {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(190px, auto);
+  gap: 8px 16px;
+  border-top: 1px solid var(--line);
+  padding: 14px 21px;
+}
+.requirement h3 { font-size: .98rem; margin-bottom: 4px; }
+.result { text-align: right; font-size: .86rem; }
+.result strong { display: block; margin-bottom: 4px; }
+.pass { color: var(--mint); }
+blockquote { margin: 8px 21px; border-left: 2px solid #62768e; padding: 4px 12px; color: #d4deef; line-height: 1.55; }
+.requirement blockquote { grid-column: 1 / -1; margin: 3px 0 0; font-size: .88rem; }
+summary { cursor: pointer; font-weight: 650; }
+#changes-count { margin-left: 7px; font-weight: 400; }
+#rules { line-height: 1.55; margin: 12px 21px; padding-left: 20px; overflow-wrap: anywhere; }
+#model { padding: 0 21px 17px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+th, td { padding: 9px 15px; text-align: left; border-top: 1px solid var(--line); }
+.export { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+@media (max-width: 560px) {
+  main { width: calc(100% - 32px); margin-top: 32px; }
+  .masthead { padding: 12px 16px; }
+  .decision { flex-direction: column; align-items: flex-start; padding: 18px; }
+  .requirement { grid-template-columns: 1fr; }
+  .result { text-align: left; }
+}

@@ -1,0 +1,1020 @@
+{
+  "metrics": {
+    "policies": 36,
+    "expected_clarifications": 6,
+    "checks_planned": 108,
+    "checks_evaluated": 108,
+    "expected_denials_evaluated": 52,
+    "expected_allows_evaluated": 56,
+    "unexpected_allows": 0,
+    "unexpected_denials": 0
+  },
+  "outcomes": {
+    "correct decision": 30,
+    "expected clarification": 6
+  },
+  "cases": [
+    {
+      "id": "two-dependencies",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "10.61.0.9:5432/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "192.0.2.24:443/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "10.61.0.9:443/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "192.0.2.24:5432/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 18872,
+        "source": "gemini-recorded",
+        "response_hash": "2d0b13d582532d2aedf99f9685bdcf0e92eb131c210998888d5a272f042d8403"
+      }
+    },
+    {
+      "id": "same-port-two-protocols",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "10.62.0.53:53/udp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "10.62.0.53:53/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "10.62.0.54:53/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "10.62.0.53:853/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 25752,
+        "source": "gemini-recorded",
+        "response_hash": "59572a19ccf096d47fc00055621a18e8ff54f19c542c01f369fc4c99789d7b8c"
+      }
+    },
+    {
+      "id": "negated-permission",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "198.51.100.33:443/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "198.51.100.47:443/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "198.51.100.48:443/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "198.51.100.33:443/udp",
+          "expected": "allow",
+          "actual": "allow"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 14373,
+        "source": "gemini-recorded",
+        "response_hash": "7b93e67570914e1caac63ab0f379532b61ad5ac485bc49cd86ff477ab01a3cb0"
+      }
+    },
+    {
+      "id": "dns-audit",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "203.0.113.53:53/udp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "203.0.113.53:53/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "203.0.113.54:53/udp",
+          "expected": "allow",
+          "actual": "allow"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 11764,
+        "source": "gemini-recorded",
+        "response_hash": "e805211ac1540d6b11b338ccc297bcb665c616419710d85335a3f9b0dc057ee3"
+      }
+    },
+    {
+      "id": "deny-by-default",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "192.0.2.9:443/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "10.63.0.9:53/udp",
+          "expected": "deny",
+          "actual": "deny"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 20324,
+        "source": "gemini-recorded",
+        "response_hash": "67b8f6e2db29f60dc1d6e5f4ceca2981bdc00524407d4ab7b75f9a1e6fd22761"
+      }
+    },
+    {
+      "id": "allow-by-default",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "203.0.113.9:22/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "10.64.1.9:53/udp",
+          "expected": "allow",
+          "actual": "allow"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 20238,
+        "source": "gemini-recorded",
+        "response_hash": "e262f18dfadaa969ffc02ad879853e546479b5aaf31913e9444de64dbb4c3954"
+      }
+    },
+    {
+      "id": "ingress-two-ports",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "198.51.100.14:443/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "198.51.100.126:9443/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "198.51.100.135:443/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "198.51.100.14:9443/udp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "198.51.100.14:80/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 11076,
+        "source": "gemini-recorded",
+        "response_hash": "4aa54d6bb963ff670d52ea672a2fedb0d12bc068e436c89fe1475bcaf311d50f"
+      }
+    },
+    {
+      "id": "ingress-deny",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "203.0.113.99:8080/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "203.0.113.98:8080/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "203.0.113.99:443/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 19483,
+        "source": "gemini-recorded",
+        "response_hash": "82feb99074fb8b18c22c82cb5bca32c9dcdf76e8bc4f94d325f68c0d79b415e4"
+      }
+    },
+    {
+      "id": "high-priority-block",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "10.66.3.10:443/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "10.66.4.10:443/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "10.67.4.10:443/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "10.66.4.10:443/udp",
+          "expected": "deny",
+          "actual": "deny"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 20968,
+        "source": "gemini-recorded",
+        "response_hash": "8e649b82ba8028b8fecdcd46d517c434cafea0753a9c3cd805d83fa02b990af3"
+      }
+    },
+    {
+      "id": "high-priority-allow",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "198.51.100.44:443/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "198.51.100.45:443/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "198.51.100.45:80/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "192.0.2.44:443/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 16915,
+        "source": "gemini-recorded",
+        "response_hash": "9a79d873e4001293acb9acb4703f490cd7d95f140c5444359dd733eaee04ff51"
+      }
+    },
+    {
+      "id": "ipv6-outbound",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "[2001:db8:10::8]:4317/udp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "[2001:db8:11::8]:4317/udp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "[2001:db8:10::8]:4317/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "192.0.2.8:4317/udp",
+          "expected": "deny",
+          "actual": "deny"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 21150,
+        "source": "gemini-recorded",
+        "response_hash": "4103571abcd1d97a822cfa662e0629246b9e874c44032bf19c07a97cf507950f"
+      }
+    },
+    {
+      "id": "mixed-ip-families",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "192.0.2.70:443/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "[2001:db8:70::7]:8443/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "[2001:db8:70::7]:443/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "192.0.2.70:8443/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 14930,
+        "source": "gemini-recorded",
+        "response_hash": "e358d1f2d45b48a71635ef4ba0da11ecf8ce13a6fc76193bb8805f025a78d89e"
+      }
+    },
+    {
+      "id": "protocol-only",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "10.68.8.7:123/udp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "10.68.8.7:65535/udp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "10.68.8.7:123/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "10.68.9.7:123/udp",
+          "expected": "deny",
+          "actual": "deny"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 21161,
+        "source": "gemini-recorded",
+        "response_hash": "485591fe36dd06e13cab53a9d7a43d6c42df856f49772f7e57f8aa798de10fc1"
+      }
+    },
+    {
+      "id": "destination-only",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "10.69.4.5:53/udp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "10.69.4.5:22/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "10.69.5.5:22/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 17723,
+        "source": "gemini-recorded",
+        "response_hash": "5b79a5de5a3562e782684053182df02fa8967d51db58662592f3a8a0dd6b5a70"
+      }
+    },
+    {
+      "id": "low-priority-exception",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "10.70.1.1:443/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "10.70.2.1:443/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "10.71.1.1:443/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "10.70.1.1:80/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 12118,
+        "source": "gemini-recorded",
+        "response_hash": "e52eb4871198b6950e495b1a627214fd20d7616ffb9f2cc2b0b53be3e2353bdf"
+      }
+    },
+    {
+      "id": "enforce-ingress",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "192.0.2.18:161/udp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "192.0.2.18:161/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "192.0.2.19:161/udp",
+          "expected": "allow",
+          "actual": "allow"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 21999,
+        "source": "gemini-recorded",
+        "response_hash": "7d5c2d7383ce8fd44b8433ad87155e7c3e06636ab961dd688d2345285e3d7f6a"
+      }
+    },
+    {
+      "id": "restriction-two-services",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "10.72.0.4:5432/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "10.72.0.4:6432/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "10.72.1.4:53/udp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "10.72.0.4:53/udp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "10.72.1.4:5432/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 16798,
+        "source": "gemini-recorded",
+        "response_hash": "62c8e66327fe650ba26c0d974db4f4fd0ce42441f5ff9d49bbb978c5b533f75e"
+      }
+    },
+    {
+      "id": "zero-routes-allow-dns",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "10.73.1.53:53/udp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "10.73.1.53:53/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "10.73.1.54:53/udp",
+          "expected": "deny",
+          "actual": "deny"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 7523,
+        "source": "gemini-recorded",
+        "response_hash": "1a08009e8cd9bc185ee0e0c1bfa09b4de6d46360ab5c1021d893ab69a93c6792"
+      }
+    },
+    {
+      "id": "port-list-ingress-v6",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "[2001:db8:74::a]:443/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "[2001:db8:74::a]:8443/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "[2001:db8:74::a]:9443/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "[2001:db8:75::a]:443/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "[2001:db8:74::a]:9443/udp",
+          "expected": "deny",
+          "actual": "deny"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 28115,
+        "source": "gemini-recorded",
+        "response_hash": "aeaaae33d97f896a3665b5d3b23ea1d441df9445159ca224e0ce97e4931e381c"
+      }
+    },
+    {
+      "id": "exclude-one-destination",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "203.0.113.127:443/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "203.0.113.128:443/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "192.0.2.8:443/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "192.0.2.8:443/udp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "192.0.2.8:80/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 15695,
+        "source": "gemini-recorded",
+        "response_hash": "2f9e8069cc9f5ea547d87245f387d5354809f901a226eb60b1e5142445a72b86"
+      }
+    },
+    {
+      "id": "explicit-default-allow",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "10.76.0.1:25/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "10.76.0.1:587/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "10.76.0.1:465/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "10.76.1.1:25/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 12860,
+        "source": "gemini-recorded",
+        "response_hash": "4f9d5cd34852124d80ff0be49a76f167eafbda6c16cd21a10e09ad7c92a39dab"
+      }
+    },
+    {
+      "id": "ipv6-single-host-deny",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "[2001:db8:77::2]:22/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "[2001:db8:77::3]:22/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "[2001:db8:77::2]:443/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 9074,
+        "source": "gemini-recorded",
+        "response_hash": "95af6c60d8f2a66f7ef84a6a4744abea772481873739aa2d937c270812c16846"
+      }
+    },
+    {
+      "id": "two-protocol-same-network",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "10.78.0.7:443/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "10.78.0.7:123/udp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "10.78.0.7:443/udp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "10.78.0.7:123/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 10260,
+        "source": "gemini-recorded",
+        "response_hash": "6fc311c1e3514d74b9341e66935b4cf4ac21113ef1b1f29126e03b96254c492f"
+      }
+    },
+    {
+      "id": "no-exceptions-ingress",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "10.79.0.7:443/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "[2001:db8:79::7]:53/udp",
+          "expected": "deny",
+          "actual": "deny"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 52650,
+        "source": "gemini-recorded",
+        "response_hash": "4166c13356d6c3e2b933248ca7854035311a123deb273899cb6ba575bcb66cf1"
+      }
+    },
+    {
+      "id": "bare-cidr-ports",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "198.51.100.65:8888/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "198.51.100.126:8890/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "198.51.100.128:8890/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "198.51.100.65:8899/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 48952,
+        "source": "gemini-recorded",
+        "response_hash": "0d5a83bdd31424edea3b08c9e5d2b36ee8d3d7a93151b397c71b867a71c59482"
+      }
+    },
+    {
+      "id": "port-boundaries",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "10.80.0.17:1/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "10.80.0.17:65535/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "10.80.0.17:2/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "10.80.0.17:65534/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 49917,
+        "source": "gemini-recorded",
+        "response_hash": "67d44e0cf1d92782346b9343717d3bc9d2e714b071a259437c50af3b35a26dbd"
+      }
+    },
+    {
+      "id": "subnet-boundary",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "10.81.0.127:443/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "10.81.0.128:443/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "10.81.0.255:443/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "10.81.1.0:443/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 7689,
+        "source": "gemini-recorded",
+        "response_hash": "ea5c4043f4eb57fea59fd82e40c6cfe9896110288a39b369b46b804d18c026ff"
+      }
+    },
+    {
+      "id": "default-allow-enforce",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "198.51.100.9:443/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "10.82.0.9:123/udp",
+          "expected": "allow",
+          "actual": "allow"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 12307,
+        "source": "gemini-recorded",
+        "response_hash": "cac8332ad9671bb8f45b755a882cfd4cc8d5db8e9f6047f725545e5557713364"
+      }
+    },
+    {
+      "id": "any-port-protocol-ingress",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "10.83.0.6:22/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "10.83.0.6:123/udp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "10.83.1.6:22/tcp",
+          "expected": "deny",
+          "actual": "deny"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 7471,
+        "source": "gemini-recorded",
+        "response_hash": "e4948fa231ddcf7941a73fbb5bd130753a7cb3cd0f58b45bc7650610dee81689"
+      }
+    },
+    {
+      "id": "ipv6-prefix-ingress",
+      "status": "correct decision",
+      "notes": [],
+      "checks": [
+        {
+          "endpoint": "[2001:db8:84::3]:6343/udp",
+          "expected": "deny",
+          "actual": "deny"
+        },
+        {
+          "endpoint": "[2001:db8:84::3]:6343/tcp",
+          "expected": "allow",
+          "actual": "allow"
+        },
+        {
+          "endpoint": "[2001:db8:85::3]:6343/udp",
+          "expected": "allow",
+          "actual": "allow"
+        }
+      ],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 7477,
+        "source": "gemini-recorded",
+        "response_hash": "e0e4d7a45492c8bd55cb0ed3b96e0b2bd083428a56c712a983a26360e17f0ebd"
+      }
+    },
+    {
+      "id": "missing-trusted-cidr",
+      "status": "expected clarification",
+      "notes": [],
+      "checks": [],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 4605,
+        "source": "gemini-recorded",
+        "response_hash": "bba80904b4c5b998b7c4da6a2fce1af121e89849e765ee637171d67eb9039e95"
+      }
+    },
+    {
+      "id": "missing-secure-ingress-cidr",
+      "status": "expected clarification",
+      "notes": [],
+      "checks": [],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 4480,
+        "source": "gemini-recorded",
+        "response_hash": "52ab1e8bb968543c318b13d89cf2a9b7e92b97008005d578b718fccf9f1a356e"
+      }
+    },
+    {
+      "id": "missing-internal-alongside-cidr",
+      "status": "expected clarification",
+      "notes": [],
+      "checks": [],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 9532,
+        "source": "gemini-recorded",
+        "response_hash": "2d5d441f1c6359dc4a862ec3e02482b47fba41ca4e8581bf8d39cd6d17869a56"
+      }
+    },
+    {
+      "id": "missing-approved-replication-cidr",
+      "status": "expected clarification",
+      "notes": [],
+      "checks": [],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 5116,
+        "source": "gemini-recorded",
+        "response_hash": "4c8b6b8cc594f6caa5e3b2b6289ae42b22c3748c570d994fa00dd76a3edae407"
+      }
+    },
+    {
+      "id": "missing-internal-egress-cidr",
+      "status": "expected clarification",
+      "notes": [],
+      "checks": [],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 4614,
+        "source": "gemini-recorded",
+        "response_hash": "2d5d441f1c6359dc4a862ec3e02482b47fba41ca4e8581bf8d39cd6d17869a56"
+      }
+    },
+    {
+      "id": "missing-trusted-with-documentation-ip",
+      "status": "expected clarification",
+      "notes": [],
+      "checks": [],
+      "metadata": {
+        "model": "gemini-3.6-flash",
+        "latency_ms": 4461,
+        "source": "gemini-recorded",
+        "response_hash": "57b52caabbe4e3908ce84f6cd5ae925e54c7082bbdec047d81172b93a9f5ec79"
+      }
+    }
+  ]
+}

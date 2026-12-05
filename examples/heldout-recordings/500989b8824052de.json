@@ -1,0 +1,82 @@
+{
+  "text_hash": "500989b8824052de965ecb09fd6a3cac524aa6a4dd566548fd50b7ac68c0951c",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 7523,
+    "response_hash": "1a08009e8cd9bc185ee0e0c1bfa09b4de6d46360ab5c1021d893ab69a93c6792"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "queue-policy"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "queue"
+        },
+        "direction": "egress",
+        "rules": [
+          {
+            "effect": "allow",
+            "destination": {
+              "cidr": "10.73.1.53/32"
+            },
+            "protocols": [
+              "udp"
+            ],
+            "ports": [
+              53
+            ]
+          }
+        ],
+        "defaultAction": "deny",
+        "mode": "enforce"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "queue"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "salida"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "permitida"
+      },
+      {
+        "path": "spec.rules[0].destination.cidr",
+        "quote": "10.73.1.53/32"
+      },
+      {
+        "path": "spec.rules[0].protocols[0]",
+        "quote": "UDP"
+      },
+      {
+        "path": "spec.rules[0].ports[0]",
+        "quote": "53"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Bloquear lo demás en salida"
+      },
+      {
+        "path": "spec.mode",
+        "quote": "Modo enforce"
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

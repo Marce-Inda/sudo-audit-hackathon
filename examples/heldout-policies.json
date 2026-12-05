@@ -1,0 +1,365 @@
+[
+  {
+    "id": "two-dependencies",
+    "text": "El tráfico saliente de los contenedores de orders se limita a 10.61.0.0/16 por TCP 5432 y a 192.0.2.24/32 por TCP 443. Bloquear el resto de la salida.",
+    "subject": "orders",
+    "checks": {
+      "10.61.0.9:5432/tcp": "allow",
+      "192.0.2.24:443/tcp": "allow",
+      "10.61.0.9:443/tcp": "deny",
+      "192.0.2.24:5432/tcp": "deny"
+    }
+  },
+  {
+    "id": "same-port-two-protocols",
+    "text": "Permitir que los contenedores de dns-forwarder envíen tráfico a 10.62.0.53/32 por UDP 53 y TCP 53. Bloquear toda otra salida.",
+    "subject": "dns-forwarder",
+    "checks": {
+      "10.62.0.53:53/udp": "allow",
+      "10.62.0.53:53/tcp": "allow",
+      "10.62.0.54:53/tcp": "deny",
+      "10.62.0.53:853/tcp": "deny"
+    }
+  },
+  {
+    "id": "negated-permission",
+    "text": "Los contenedores de renderer no pueden usar 198.51.100.32/28 por TCP 443 en salida. Permitir cualquier otra salida.",
+    "subject": "renderer",
+    "checks": {
+      "198.51.100.33:443/tcp": "deny",
+      "198.51.100.47:443/tcp": "deny",
+      "198.51.100.48:443/tcp": "allow",
+      "198.51.100.33:443/udp": "allow"
+    }
+  },
+  {
+    "id": "dns-audit",
+    "text": "Para los contenedores de worker, bloquear la salida a 203.0.113.53/32 por UDP 53. Permitir el resto del tráfico saliente. Modo audit.",
+    "subject": "worker",
+    "checks": {
+      "203.0.113.53:53/udp": "deny",
+      "203.0.113.53:53/tcp": "allow",
+      "203.0.113.54:53/udp": "allow"
+    }
+  },
+  {
+    "id": "deny-by-default",
+    "text": "Para los contenedores de sandbox, bloquear todo el tráfico saliente, sin excepciones. Modo enforce.",
+    "subject": "sandbox",
+    "mode": "enforce",
+    "checks": {
+      "192.0.2.9:443/tcp": "deny",
+      "10.63.0.9:53/udp": "deny"
+    }
+  },
+  {
+    "id": "allow-by-default",
+    "text": "Permitir todo el tráfico saliente de los contenedores de observer, sin restricciones de destino, protocolo ni puerto.",
+    "subject": "observer",
+    "checks": {
+      "203.0.113.9:22/tcp": "allow",
+      "10.64.1.9:53/udp": "allow"
+    }
+  },
+  {
+    "id": "ingress-two-ports",
+    "text": "En los contenedores de reviews, permitir tráfico entrante desde 198.51.100.0/25 por TCP 443 y 9443. Bloquear todo lo demás en entrada.",
+    "subject": "reviews",
+    "direction": "ingress",
+    "checks": {
+      "198.51.100.14:443/tcp": "allow",
+      "198.51.100.126:9443/tcp": "allow",
+      "198.51.100.135:443/tcp": "deny",
+      "198.51.100.14:9443/udp": "deny",
+      "198.51.100.14:80/tcp": "deny"
+    }
+  },
+  {
+    "id": "ingress-deny",
+    "text": "Los contenedores de support deben rechazar la entrada desde 203.0.113.99/32 por TCP 8080. Permitir el resto del tráfico entrante.",
+    "subject": "support",
+    "direction": "ingress",
+    "checks": {
+      "203.0.113.99:8080/tcp": "deny",
+      "203.0.113.98:8080/tcp": "allow",
+      "203.0.113.99:443/tcp": "allow"
+    }
+  },
+  {
+    "id": "high-priority-block",
+    "text": "Para la salida de los contenedores de reconciliation, bloquear 10.66.3.0/24 por TCP 443 con prioridad 50. Permitir 10.66.0.0/16 por TCP 443 con prioridad 10. Bloquear todo otro tráfico saliente.",
+    "subject": "reconciliation",
+    "checks": {
+      "10.66.3.10:443/tcp": "deny",
+      "10.66.4.10:443/tcp": "allow",
+      "10.67.4.10:443/tcp": "deny",
+      "10.66.4.10:443/udp": "deny"
+    }
+  },
+  {
+    "id": "high-priority-allow",
+    "text": "En salida de los contenedores de artifact-store, bloquear 198.51.100.0/24 por TCP 443 con prioridad 10 y permitir 198.51.100.44/32 por TCP 443 con prioridad 30. Permitir el resto del tráfico saliente.",
+    "subject": "artifact-store",
+    "checks": {
+      "198.51.100.44:443/tcp": "allow",
+      "198.51.100.45:443/tcp": "deny",
+      "198.51.100.45:80/tcp": "allow",
+      "192.0.2.44:443/tcp": "allow"
+    }
+  },
+  {
+    "id": "ipv6-outbound",
+    "text": "Los contenedores de telemetry-v6 pueden enviar a 2001:db8:10::/48 por UDP 4317. Bloquear el resto del tráfico saliente.",
+    "subject": "telemetry-v6",
+    "checks": {
+      "[2001:db8:10::8]:4317/udp": "allow",
+      "[2001:db8:11::8]:4317/udp": "deny",
+      "[2001:db8:10::8]:4317/tcp": "deny",
+      "192.0.2.8:4317/udp": "deny"
+    }
+  },
+  {
+    "id": "mixed-ip-families",
+    "text": "Los contenedores de mirror pueden usar 192.0.2.70/32 por TCP 443 y 2001:db8:70::7/128 por TCP 8443 en salida. Bloquear todo otro tráfico saliente.",
+    "subject": "mirror",
+    "checks": {
+      "192.0.2.70:443/tcp": "allow",
+      "[2001:db8:70::7]:8443/tcp": "allow",
+      "[2001:db8:70::7]:443/tcp": "deny",
+      "192.0.2.70:8443/tcp": "deny"
+    }
+  },
+  {
+    "id": "protocol-only",
+    "text": "Para los contenedores de probe, permitir salida a 10.68.8.0/24 por UDP en cualquier puerto. Bloquear todo otro tráfico saliente.",
+    "subject": "probe",
+    "checks": {
+      "10.68.8.7:123/udp": "allow",
+      "10.68.8.7:65535/udp": "allow",
+      "10.68.8.7:123/tcp": "deny",
+      "10.68.9.7:123/udp": "deny"
+    }
+  },
+  {
+    "id": "destination-only",
+    "text": "Permitir la salida de los contenedores de snapshot a 10.69.4.0/24 por cualquier protocolo y puerto. Bloquear el resto del tráfico saliente.",
+    "subject": "snapshot",
+    "checks": {
+      "10.69.4.5:53/udp": "allow",
+      "10.69.4.5:22/tcp": "allow",
+      "10.69.5.5:22/tcp": "deny"
+    }
+  },
+  {
+    "id": "low-priority-exception",
+    "text": "Para los contenedores de accounting en salida, bloquear 10.70.0.0/16 por TCP 443 con prioridad 20. Permitir 10.70.1.0/24 por TCP 443 con prioridad 10. Permitir todo otro tráfico saliente.",
+    "subject": "accounting",
+    "checks": {
+      "10.70.1.1:443/tcp": "deny",
+      "10.70.2.1:443/tcp": "deny",
+      "10.71.1.1:443/tcp": "allow",
+      "10.70.1.1:80/tcp": "allow"
+    }
+  },
+  {
+    "id": "enforce-ingress",
+    "text": "Bloquear la entrada a los contenedores de gateway desde 192.0.2.18/32 por UDP 161. Permitir toda otra entrada. Modo enforce.",
+    "subject": "gateway",
+    "direction": "ingress",
+    "mode": "enforce",
+    "checks": {
+      "192.0.2.18:161/udp": "deny",
+      "192.0.2.18:161/tcp": "allow",
+      "192.0.2.19:161/udp": "allow"
+    }
+  },
+  {
+    "id": "restriction-two-services",
+    "text": "Los contenedores de scheduler pueden conectar en salida a 10.72.0.0/24 por TCP 5432 y 6432. También pueden usar 10.72.1.0/24 por UDP 53. Bloquear toda otra salida.",
+    "subject": "scheduler",
+    "checks": {
+      "10.72.0.4:5432/tcp": "allow",
+      "10.72.0.4:6432/tcp": "allow",
+      "10.72.1.4:53/udp": "allow",
+      "10.72.0.4:53/udp": "deny",
+      "10.72.1.4:5432/tcp": "deny"
+    }
+  },
+  {
+    "id": "zero-routes-allow-dns",
+    "text": "Los contenedores de queue tienen salida permitida a 10.73.1.53/32 por UDP 53. Bloquear lo demás en salida. Modo enforce.",
+    "subject": "queue",
+    "direction": "egress",
+    "mode": "enforce",
+    "checks": {
+      "10.73.1.53:53/udp": "allow",
+      "10.73.1.53:53/tcp": "deny",
+      "10.73.1.54:53/udp": "deny"
+    }
+  },
+  {
+    "id": "port-list-ingress-v6",
+    "text": "Permitir la entrada al cgroup status desde 2001:db8:74::/64 por TCP 443, 8443 y 9443. Bloquear toda otra entrada.",
+    "subject": "status",
+    "direction": "ingress",
+    "checks": {
+      "[2001:db8:74::a]:443/tcp": "allow",
+      "[2001:db8:74::a]:8443/tcp": "allow",
+      "[2001:db8:74::a]:9443/tcp": "allow",
+      "[2001:db8:75::a]:443/tcp": "deny",
+      "[2001:db8:74::a]:9443/udp": "deny"
+    }
+  },
+  {
+    "id": "exclude-one-destination",
+    "text": "Los contenedores de proxy pueden usar cualquier destino en salida por TCP 443 excepto 203.0.113.0/25. Bloquear toda otra salida.",
+    "subject": "proxy",
+    "checks": {
+      "203.0.113.127:443/tcp": "deny",
+      "203.0.113.128:443/tcp": "allow",
+      "192.0.2.8:443/tcp": "allow",
+      "192.0.2.8:443/udp": "deny",
+      "192.0.2.8:80/tcp": "deny"
+    }
+  },
+  {
+    "id": "explicit-default-allow",
+    "text": "Para los contenedores de events, bloquear tráfico saliente a 10.76.0.0/24 por TCP 25 y 587. Permitir toda otra salida.",
+    "subject": "events",
+    "checks": {
+      "10.76.0.1:25/tcp": "deny",
+      "10.76.0.1:587/tcp": "deny",
+      "10.76.0.1:465/tcp": "allow",
+      "10.76.1.1:25/tcp": "allow"
+    }
+  },
+  {
+    "id": "ipv6-single-host-deny",
+    "text": "En salida de los contenedores de build-cache, se debe bloquear 2001:db8:77::2/128 por TCP 22. Permitir el resto del tráfico saliente.",
+    "subject": "build-cache",
+    "checks": {
+      "[2001:db8:77::2]:22/tcp": "deny",
+      "[2001:db8:77::3]:22/tcp": "allow",
+      "[2001:db8:77::2]:443/tcp": "allow"
+    }
+  },
+  {
+    "id": "two-protocol-same-network",
+    "text": "Permitir a los contenedores de agent, en salida, usar 10.78.0.0/24 por TCP 443 y por UDP 123. Bloquear toda otra salida.",
+    "subject": "agent",
+    "checks": {
+      "10.78.0.7:443/tcp": "allow",
+      "10.78.0.7:123/udp": "allow",
+      "10.78.0.7:443/udp": "deny",
+      "10.78.0.7:123/tcp": "deny"
+    }
+  },
+  {
+    "id": "no-exceptions-ingress",
+    "text": "Bloquear todo el tráfico entrante de los contenedores de isolated. Modo enforce.",
+    "subject": "isolated",
+    "direction": "ingress",
+    "mode": "enforce",
+    "checks": {
+      "10.79.0.7:443/tcp": "deny",
+      "[2001:db8:79::7]:53/udp": "deny"
+    }
+  },
+  {
+    "id": "bare-cidr-ports",
+    "text": "Permitir la entrada a los contenedores de notebook desde 198.51.100.64/26 por TCP 8888 y 8890. Rechazar cualquier otra entrada.",
+    "subject": "notebook",
+    "direction": "ingress",
+    "checks": {
+      "198.51.100.65:8888/tcp": "allow",
+      "198.51.100.126:8890/tcp": "allow",
+      "198.51.100.128:8890/tcp": "deny",
+      "198.51.100.65:8899/tcp": "deny"
+    }
+  },
+  {
+    "id": "port-boundaries",
+    "text": "En salida el cgroup ingestor solo puede usar 10.80.0.0/24 por TCP 1 y 65535. Bloquear toda otra salida.",
+    "subject": "ingestor",
+    "checks": {
+      "10.80.0.17:1/tcp": "allow",
+      "10.80.0.17:65535/tcp": "allow",
+      "10.80.0.17:2/tcp": "deny",
+      "10.80.0.17:65534/tcp": "deny"
+    }
+  },
+  {
+    "id": "subnet-boundary",
+    "text": "Los contenedores de frontend pueden usar 10.81.0.128/25 por TCP 443 en salida. Bloquear el resto del tráfico saliente.",
+    "subject": "frontend",
+    "checks": {
+      "10.81.0.127:443/tcp": "deny",
+      "10.81.0.128:443/tcp": "allow",
+      "10.81.0.255:443/tcp": "allow",
+      "10.81.1.0:443/tcp": "deny"
+    }
+  },
+  {
+    "id": "default-allow-enforce",
+    "text": "Permitir todo tráfico saliente para los contenedores de archive. Usar modo enforce.",
+    "subject": "archive",
+    "direction": "egress",
+    "mode": "enforce",
+    "checks": {
+      "198.51.100.9:443/tcp": "allow",
+      "10.82.0.9:123/udp": "allow"
+    }
+  },
+  {
+    "id": "any-port-protocol-ingress",
+    "text": "Permitir tráfico entrante desde 10.83.0.0/24 a los contenedores de replicas por cualquier protocolo y puerto. Bloquear la otra entrada.",
+    "subject": "replicas",
+    "direction": "ingress",
+    "checks": {
+      "10.83.0.6:22/tcp": "allow",
+      "10.83.0.6:123/udp": "allow",
+      "10.83.1.6:22/tcp": "deny"
+    }
+  },
+  {
+    "id": "ipv6-prefix-ingress",
+    "text": "En entrada al cgroup collector, bloquear 2001:db8:84::/64 por UDP 6343. Permitir las demás conexiones entrantes.",
+    "subject": "collector",
+    "direction": "ingress",
+    "checks": {
+      "[2001:db8:84::3]:6343/udp": "deny",
+      "[2001:db8:84::3]:6343/tcp": "allow",
+      "[2001:db8:85::3]:6343/udp": "allow"
+    }
+  },
+  {
+    "id": "missing-trusted-cidr",
+    "text": "Los contenedores de mailer pueden usar redes confiables por TCP 587 en salida. Bloquear el resto del tráfico saliente.",
+    "clarification": "redes confiables"
+  },
+  {
+    "id": "missing-secure-ingress-cidr",
+    "text": "Para los contenedores de editor, permitir entrada desde redes seguras por TCP 443. Bloquear toda otra entrada.",
+    "clarification": "redes seguras"
+  },
+  {
+    "id": "missing-internal-alongside-cidr",
+    "text": "En los contenedores de processor, permitir salida a redes internas por TCP 5432 y a 192.0.2.84/32 por TCP 443. Bloquear toda otra salida.",
+    "clarification": "redes internas"
+  },
+  {
+    "id": "missing-approved-replication-cidr",
+    "text": "En los contenedores de replica, denegar tráfico saliente a destinos autorizados por TCP 5432. Permitir todo otro tráfico saliente.",
+    "clarification": "destinos autorizados"
+  },
+  {
+    "id": "missing-internal-egress-cidr",
+    "text": "Permitir a los contenedores de jobs usar redes internas por UDP 123 en salida. Bloquear el resto del tráfico saliente. Modo enforce.",
+    "clarification": "redes internas"
+  },
+  {
+    "id": "missing-trusted-with-documentation-ip",
+    "text": "Permitir salida al cgroup relay hacia 198.51.100.52/32 por TCP 443 y hacia destinos confiables por UDP 53. Bloquear toda otra salida.",
+    "clarification": "destinos confiables"
+  }
+]

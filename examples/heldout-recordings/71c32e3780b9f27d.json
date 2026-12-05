@@ -1,0 +1,88 @@
+{
+  "text_hash": "71c32e3780b9f27d3e2be75c976a00799bbd3af09acb6a0b5321d75f68931035",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 28115,
+    "response_hash": "aeaaae33d97f896a3665b5d3b23ea1d441df9445159ca224e0ce97e4931e381c"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "status-policy"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "status"
+        },
+        "direction": "ingress",
+        "rules": [
+          {
+            "effect": "allow",
+            "destination": {
+              "cidr": "2001:db8:74::/64"
+            },
+            "protocols": [
+              "tcp"
+            ],
+            "ports": [
+              443,
+              8443,
+              9443
+            ]
+          }
+        ],
+        "defaultAction": "deny",
+        "mode": "audit"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "cgroup"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "status"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "entrada"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "Permitir"
+      },
+      {
+        "path": "spec.rules[0].destination.cidr",
+        "quote": "2001:db8:74::/64"
+      },
+      {
+        "path": "spec.rules[0].protocols[0]",
+        "quote": "TCP"
+      },
+      {
+        "path": "spec.rules[0].ports[0]",
+        "quote": "443"
+      },
+      {
+        "path": "spec.rules[0].ports[1]",
+        "quote": "8443"
+      },
+      {
+        "path": "spec.rules[0].ports[2]",
+        "quote": "9443"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Bloquear toda otra entrada"
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

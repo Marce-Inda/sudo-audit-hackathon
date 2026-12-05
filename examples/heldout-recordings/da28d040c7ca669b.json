@@ -1,0 +1,82 @@
+{
+  "text_hash": "da28d040c7ca669b982d7299638ebc94e73d5b922921b788536f10199e93d707",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 11764,
+    "response_hash": "e805211ac1540d6b11b338ccc297bcb665c616419710d85335a3f9b0dc057ee3"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "worker-policy"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "worker"
+        },
+        "direction": "egress",
+        "rules": [
+          {
+            "effect": "deny",
+            "destination": {
+              "cidr": "203.0.113.53/32"
+            },
+            "protocols": [
+              "udp"
+            ],
+            "ports": [
+              53
+            ]
+          }
+        ],
+        "defaultAction": "allow",
+        "mode": "audit"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "worker"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "salida"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "bloquear"
+      },
+      {
+        "path": "spec.rules[0].destination.cidr",
+        "quote": "203.0.113.53/32"
+      },
+      {
+        "path": "spec.rules[0].protocols[0]",
+        "quote": "UDP"
+      },
+      {
+        "path": "spec.rules[0].ports[0]",
+        "quote": "53"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Permitir el resto del tráfico saliente"
+      },
+      {
+        "path": "spec.mode",
+        "quote": "audit"
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

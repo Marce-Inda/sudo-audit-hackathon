@@ -1,0 +1,106 @@
+{
+  "text_hash": "5984d2ef5a7f95549210ca5427c429ccf0f30f76131a31c2b965b8d4927101f7",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 18872,
+    "response_hash": "2d0b13d582532d2aedf99f9685bdcf0e92eb131c210998888d5a272f042d8403"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "orders-policy"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "orders"
+        },
+        "direction": "egress",
+        "rules": [
+          {
+            "effect": "allow",
+            "destination": {
+              "cidr": "10.61.0.0/16"
+            },
+            "protocols": [
+              "tcp"
+            ],
+            "ports": [
+              5432
+            ]
+          },
+          {
+            "effect": "allow",
+            "destination": {
+              "cidr": "192.0.2.24/32"
+            },
+            "protocols": [
+              "tcp"
+            ],
+            "ports": [
+              443
+            ]
+          }
+        ],
+        "defaultAction": "deny",
+        "mode": "audit"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "orders"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "tráfico saliente"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "se limita a"
+      },
+      {
+        "path": "spec.rules[0].destination.cidr",
+        "quote": "10.61.0.0/16"
+      },
+      {
+        "path": "spec.rules[0].protocols[0]",
+        "quote": "TCP"
+      },
+      {
+        "path": "spec.rules[0].ports[0]",
+        "quote": "5432"
+      },
+      {
+        "path": "spec.rules[1].effect",
+        "quote": "se limita a"
+      },
+      {
+        "path": "spec.rules[1].destination.cidr",
+        "quote": "192.0.2.24/32"
+      },
+      {
+        "path": "spec.rules[1].protocols[0]",
+        "quote": "TCP"
+      },
+      {
+        "path": "spec.rules[1].ports[0]",
+        "quote": "443"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Bloquear el resto de la salida"
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

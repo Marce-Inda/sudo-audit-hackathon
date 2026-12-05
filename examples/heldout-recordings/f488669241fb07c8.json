@@ -1,0 +1,57 @@
+{
+  "text_hash": "f488669241fb07c89e6075d56198664fa89d6bfed6d601ecb95986a58c97cfe2",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 12307,
+    "response_hash": "cac8332ad9671bb8f45b755a882cfd4cc8d5db8e9f6047f725545e5557713364"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "archive-egress"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "archive"
+        },
+        "direction": "egress",
+        "rules": [
+          {
+            "effect": "allow"
+          }
+        ],
+        "defaultAction": "allow",
+        "mode": "enforce"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "archive"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "saliente"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "Permitir"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Permitir todo tráfico saliente"
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

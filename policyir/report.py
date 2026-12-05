@@ -18,7 +18,9 @@ def _row(*cells: str) -> str:
     return "| " + " | ".join(_markdown(cell) for cell in cells) + " |"
 
 
-def render_markdown(simulation: dict, decision: dict, evidence: list[dict]) -> str:
+def render_markdown(
+    simulation: dict, decision: dict, evidence: list[dict], *, evidence_language: str | None = None,
+) -> str:
     comparison = simulation["comparison"]
     spec = simulation["policy"]["spec"]
     subject = spec["subject"]
@@ -31,6 +33,8 @@ def render_markdown(simulation: dict, decision: dict, evidence: list[dict]) -> s
         "# Sudo Audit policy review", "",
         f"**Outcome: {outcome}**", "",
     ]
+    if evidence_language:
+        lines.extend([f"Evidence quotes · {_markdown(evidence_language)}.", ""])
     if failures:
         identifiers = ", ".join(_markdown(name) for name in failures)
         lines.extend([f"**Blocking requirements** · {identifiers}", ""])

@@ -4,13 +4,27 @@
 
 A platform team wants to restrict outbound traffic from its payments service to a private network. In the demo, Sudo Audit shows that the proposed policy would also block a sample Stripe connection. The reviewer can see the affected connection, the default-deny decision, and the sentence that supports it.
 
-[Review a proposed change](#review-a-proposed-change) · [Export a review report](#share-the-review-in-a-pull-request) · [See the evaluation results](#evaluation)
+[Try the web demo](#web-demo) · [Review a proposed change](#review-a-proposed-change) · [See the evaluation results](#evaluation)
 
 ## What makes it different
 
 - **Trace a decision back to the policy.** Gemini turns Spanish policy text into a structured proposal with source quotes. A Python simulator evaluates connections and shows the matched rule or default action alongside the supporting quote.
 - **Resolve uncertainty before simulation.** When the policy says “trusted networks,” Sudo Audit asks for the network range. Validation also checks for conflicts, unsupported values, and missing explicit restrictions.
 - **Check for regressions before approval.** A failed connectivity requirement blocks approval. Export the before-and-after decisions, source evidence, and audit references as a Markdown report for a pull request.
+
+## Web demo
+
+From the repository root, run:
+
+```bash
+python3 -m demo.web_demo
+```
+
+Open [the local demo](http://127.0.0.1:8000/) to see why the original proposal would block the sample Stripe connection. Select **Try corrected proposal**, review both connectivity requirements, then select **Approve in simulation**. Download the Markdown report and the matching audit log from either completed review.
+
+The web demo presents the sample policies, evidence, and reports in English. The interpreter was evaluated on the original Spanish text. The synthetic source fixtures and recorded responses preserve that wording so the results can be reproduced. The web demo runs locally with Python 3.10+ on Linux or WSL and needs no API key or third-party Python packages.
+
+To share a self-contained replay, run `python3 -m demo.web_demo --export-html sudo-audit-demo.html` and open the generated file in any browser. It includes both review states, reports, and audit logs, and the approval button replays a prepared demo decision.
 
 ## Review a proposed change
 
@@ -61,7 +75,7 @@ After reviewing the results, enter `y` to record approval or press Enter to decl
 
 The prototype runs in user space. The `audit` mode shows which denials would be logged, and `enforce` mode shows which connections would be blocked.
 
-The validator checks explicit CIDRs and port lists introduced by `TCP`, `UDP`, or `puerto(s)`. When the source pairs a CIDR with a protocol and port list, it checks those values together. If a supported restriction is missing or assigned to the wrong destination, the CLI stops and asks the operator to review the wording. Review each new proposal against its source before approving it.
+The validator checks explicit CIDRs and port lists. It keeps the ports for each protocol separate when the source lists multiple protocols for one destination. If a supported restriction is missing or assigned to the wrong destination or protocol, the CLI stops and asks the operator to review the wording. Review each new proposal against its source before approving it.
 
 ## Evaluation
 
@@ -71,6 +85,40 @@ In one recorded evaluation with Gemini 3.6 Flash, **9 of 9 concrete policies** m
 python3 -m demo.evaluate_policies --replay examples/evaluation-recordings
 python3 -m unittest discover -s tests
 ```
+
+The [independent benchmark](examples/heldout-policies.json) contains 36 additional synthetic policies with 108 expected connection decisions and six expected clarifications. The expected outcomes were written before recording model responses. The evaluator reports connection coverage, unexpected permissions, and unintended blocks alongside policy-level outcomes.
+
+### Independent benchmark results
+
+All 36 policies were evaluated using recorded responses from Gemini 3.6 Flash. The comparison uses the same responses and expected decisions on both runs. The [current case-by-case results](examples/heldout-results.json) and [recordings](examples/heldout-recordings/) are included.
+
+| Measure | Before validator fix | After validator fix |
+| --- | ---: | ---: |
+| Concrete policies matching expected decisions | 26 / 30 | 30 / 30 |
+| Expected clarifications | 6 / 6 | 6 / 6 |
+| Proposals rejected by validation | 4 | 0 |
+| Connection checks evaluated | 93 / 108 | 108 / 108 |
+| Unexpected allows among evaluated denials | 0 / 44 | 0 / 52 |
+| Unexpected denials among evaluated allows | 0 / 49 | 0 / 56 |
+
+The validator recognizes phrases equivalent to “is limited to” and “is permitted” as evidence for an allow rule when the source links the phrase to the rule's destination. It also preserves each protocol's port restrictions when a policy lists multiple protocols for that destination. Regression tests cover negated statements, missing destinations, and port combinations that expand permissions.
+
+Reproduce the evaluation offline:
+
+```bash
+python3 -m demo.evaluate_policies --cases examples/heldout-policies.json \
+  --replay examples/heldout-recordings
+```
+
+To record a fresh run with the Gemini setup below and save a new summary:
+
+```bash
+run_dir="$(mktemp -d)"
+python3 -m demo.evaluate_policies --cases examples/heldout-policies.json \
+  --model gemini-3.6-flash --record "$run_dir/recordings" --results "$run_dir/results.json"
+```
+
+To resume an interrupted run, reuse its recording directory, add `--resume`, and choose a new results path. The evaluator returns a nonzero exit code when a case fails or is unevaluated, and writes the results JSON for inspection.
 
 ## Try a new policy
 

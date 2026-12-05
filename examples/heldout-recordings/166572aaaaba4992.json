@@ -1,0 +1,21 @@
+{
+  "text_hash": "166572aaaaba499278cdb91e7e4da58e9cee6474a54026cdb75f23488beb39bf",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 9532,
+    "response_hash": "2d5d441f1c6359dc4a862ec3e02482b47fba41ca4e8581bf8d39cd6d17869a56"
+  },
+  "result": {
+    "status": "needs_clarification",
+    "policy": null,
+    "evidence": [],
+    "clarifications": [
+      {
+        "term": "redes internas",
+        "question": "¿Qué CIDR corresponde a redes internas?"
+      }
+    ],
+    "assumptions": []
+  }
+}

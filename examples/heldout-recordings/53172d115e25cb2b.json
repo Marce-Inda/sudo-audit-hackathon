@@ -1,0 +1,21 @@
+{
+  "text_hash": "53172d115e25cb2b72fc4c3ba9753fe01c7899228f7c4e38f3b3a66d944625c8",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 4605,
+    "response_hash": "bba80904b4c5b998b7c4da6a2fce1af121e89849e765ee637171d67eb9039e95"
+  },
+  "result": {
+    "status": "needs_clarification",
+    "policy": null,
+    "evidence": [],
+    "clarifications": [
+      {
+        "term": "redes confiables",
+        "question": "¿Qué CIDR corresponde a redes confiables?"
+      }
+    ],
+    "assumptions": []
+  }
+}

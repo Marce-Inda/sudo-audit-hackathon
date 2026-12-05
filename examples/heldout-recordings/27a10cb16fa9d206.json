@@ -1,0 +1,21 @@
+{
+  "text_hash": "27a10cb16fa9d206a003c5f5a82beed0e7a0d617055d5e4efd66423a1437c592",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 4480,
+    "response_hash": "52ab1e8bb968543c318b13d89cf2a9b7e92b97008005d578b718fccf9f1a356e"
+  },
+  "result": {
+    "status": "needs_clarification",
+    "policy": null,
+    "evidence": [],
+    "clarifications": [
+      {
+        "term": "redes seguras",
+        "question": "¿Qué CIDR corresponde a redes seguras?"
+      }
+    ],
+    "assumptions": []
+  }
+}

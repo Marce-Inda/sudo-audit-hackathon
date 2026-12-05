@@ -1,0 +1,83 @@
+{
+  "text_hash": "6336c2aae65e8e455f8afd5c3cdebc2dd24193102ebc7c9bdce18ff0ccc26480",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 25752,
+    "response_hash": "59572a19ccf096d47fc00055621a18e8ff54f19c542c01f369fc4c99789d7b8c"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "dns-forwarder-policy"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "dns-forwarder"
+        },
+        "direction": "egress",
+        "rules": [
+          {
+            "effect": "allow",
+            "destination": {
+              "cidr": "10.62.0.53/32"
+            },
+            "protocols": [
+              "udp",
+              "tcp"
+            ],
+            "ports": [
+              53
+            ]
+          }
+        ],
+        "defaultAction": "deny",
+        "mode": "audit"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "dns-forwarder"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "salida"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "Permitir"
+      },
+      {
+        "path": "spec.rules[0].destination.cidr",
+        "quote": "10.62.0.53/32"
+      },
+      {
+        "path": "spec.rules[0].protocols[0]",
+        "quote": "UDP"
+      },
+      {
+        "path": "spec.rules[0].protocols[1]",
+        "quote": "TCP"
+      },
+      {
+        "path": "spec.rules[0].ports[0]",
+        "quote": "53"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Bloquear toda otra salida."
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

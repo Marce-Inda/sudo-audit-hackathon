@@ -1,0 +1,21 @@
+{
+  "text_hash": "44eb1371994fdebe8192368391115127dc5d6d7371098a5e1e5a9ea3ccc60335",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 4461,
+    "response_hash": "57b52caabbe4e3908ce84f6cd5ae925e54c7082bbdec047d81172b93a9f5ec79"
+  },
+  "result": {
+    "status": "needs_clarification",
+    "policy": null,
+    "evidence": [],
+    "clarifications": [
+      {
+        "term": "destinos confiables",
+        "question": "¿Qué CIDR corresponde a destinos confiables?"
+      }
+    ],
+    "assumptions": []
+  }
+}

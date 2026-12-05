@@ -1,0 +1,71 @@
+{
+  "text_hash": "334552408ba3ad1a63ae0cc9988dba4d9eddb75a16cc22891258a8b590e69868",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 21161,
+    "response_hash": "485591fe36dd06e13cab53a9d7a43d6c42df856f49772f7e57f8aa798de10fc1"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "probe"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "probe"
+        },
+        "direction": "egress",
+        "rules": [
+          {
+            "effect": "allow",
+            "destination": {
+              "cidr": "10.68.8.0/24"
+            },
+            "protocols": [
+              "udp"
+            ]
+          }
+        ],
+        "defaultAction": "deny",
+        "mode": "audit"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "probe"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "salida"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "permitir"
+      },
+      {
+        "path": "spec.rules[0].destination.cidr",
+        "quote": "10.68.8.0/24"
+      },
+      {
+        "path": "spec.rules[0].protocols[0]",
+        "quote": "UDP"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Bloquear todo otro tráfico saliente."
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

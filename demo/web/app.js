@@ -1,0 +1,147 @@
+"use strict";
+
+const get = (id) => document.getElementById(id);
+const embedded = get("replay-data");
+const replay = embedded ? JSON.parse(embedded.textContent) : null;
+const choices = ["proposed", "corrected"];
+const reviews = {};
+const decisions = {};
+const names = {
+  "payments-provider": "Stripe must stay reachable",
+  "restrict-external-https": "Unrelated external HTTPS must be blocked",
+};
+let selected = "proposed";
+let busy = false;
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+async function request(path, options) {
+  const response = await fetch(path, options);
+  if (!response.ok) throw new Error("The review could not be completed. Try again.");
+  return response.json();
+}
+
+function render(focus = false) {
+  const review = reviews[selected];
+  const blocked = review.failed.length > 0;
+  const approved = !blocked && Boolean(decisions[selected]);
+  const passing = review.requirements.length - review.failed.length;
+  get("review").hidden = false;
+  for (const choice of choices) {
+    get(choice).setAttribute("aria-pressed", String(choice === selected));
+    get(choice).disabled = busy;
+  }
+  get("decision").dataset.state = blocked ? "blocked" : "clear";
+  get("decision-label").textContent = blocked ? "Approval blocked" : approved ? "Approved in simulation" : "Ready for review";
+  get("decision-title").textContent = blocked ? "Stripe would lose connectivity." : "Stripe stays reachable.";
+  get("decision-detail").textContent = blocked
+    ? "The policy allows only private-network traffic. Stripe is outside that network, so the default rule blocks it."
+    : "The targeted exception preserves Stripe access and keeps unrelated external HTTPS blocked.";
+  get("next").textContent = blocked ? "Try corrected proposal" : "Approve in simulation";
+  get("next").hidden = approved;
+  get("next").disabled = busy;
+  get("summary").textContent = `${passing} of ${review.requirements.length} requirements passed`;
+  get("requirements").replaceChildren(...review.requirements.map((item) => {
+    const requirement = item.requirement;
+    const failed = item.after.decision !== requirement.expected;
+    const row = element("article", "", "requirement");
+    const name = element("div", "");
+    name.append(
+      element("h3", names[requirement.id] || requirement.description),
+      element("p", `${requirement.destination} · ${requirement.protocol.toUpperCase()} ${requirement.port}`, "endpoint"),
+    );
+    const result = element("div", "", "result");
+    result.append(
+      element("strong", failed ? "Failed" : "Passed", failed ? "fail" : "pass"),
+      element("span", `Current ${item.before.decision} → Proposed ${item.after.decision}`),
+    );
+    const evidence = [item.explanation, ...item.destination_evidence.map((quote) => `«${quote}»`)];
+    row.append(name, result, element("blockquote", evidence.join(" · ")));
+    return row;
+  }));
+  get("changes-count").textContent = `${review.counts.newly_denied} newly denied`;
+  get("changes").replaceChildren(...review.changes.map(({ before, after }) => {
+    const row = document.createElement("tr");
+    const endpoint = after.hostname || after.destination;
+    row.append(
+      element("td", `${endpoint} · ${after.port}/${after.protocol}`),
+      element("td", before.impact),
+      element("td", after.impact),
+    );
+    return row;
+  }));
+  get("source").textContent = review.text;
+  get("rules").replaceChildren(...review.rules.map((rule) => element("li", rule)));
+  get("model").textContent = `Recorded response · ${review.model} · Policy and evidence translated from Spanish`;
+  get("report").disabled = busy || (!blocked && !approved);
+  get("audit").disabled = get("report").disabled;
+  get("export-note").textContent = !blocked && !approved ? "Complete the demo approval to export this review." : "";
+  if (focus) get("decision-title").focus();
+}
+
+function select(choice) {
+  selected = choice;
+  get("feedback").textContent = "";
+  render(true);
+}
+
+async function operate(action) {
+  busy = true;
+  get("feedback").textContent = "";
+  render();
+  try {
+    await action();
+  } catch (error) {
+    get("feedback").textContent = error.message;
+  } finally {
+    busy = false;
+    render();
+  }
+}
+
+async function download(kind) {
+  await operate(async () => {
+    const decision = decisions[selected] ||= replay
+      ? replay.decisions[selected]
+      : await request(`/api/reviews/${selected}/decision`);
+    const extension = kind === "report" ? "md" : "jsonl";
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([decision[kind]], {type: "text/plain;charset=utf-8"}));
+    link.download = `payments-${selected}.${extension}`;
+    document.body.append(link);
+    link.click();
+    setTimeout(() => { URL.revokeObjectURL(link.href); link.remove(); }, 1000);
+  });
+}
+
+for (const choice of choices) get(choice).addEventListener("click", () => select(choice));
+get("next").addEventListener("click", async () => {
+  if (selected === "proposed") {
+    select("corrected");
+    return;
+  }
+  await operate(async () => {
+    decisions.corrected = replay ? replay.decisions.corrected : await request("/api/reviews/corrected/decision", {
+      method: "POST",
+      headers: {"X-Sudo-Audit-Demo": "approve"},
+    });
+  });
+  if (decisions.corrected) get("decision-title").focus();
+});
+get("report").addEventListener("click", () => download("report"));
+get("audit").addEventListener("click", () => download("audit"));
+
+const initial = replay ? Promise.resolve(replay.reviews) : request("/api/reviews");
+initial.then((data) => {
+  Object.assign(reviews, data);
+  get("feedback").textContent = "";
+  render();
+}).catch((error) => {
+  get("feedback").textContent = error.message;
+  for (const choice of choices) get(choice).disabled = true;
+});

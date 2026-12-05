@@ -19,9 +19,23 @@ EXPLICIT_PORTS = re.compile(
     rf"\b(?:(?P<protocol>tcp|udp){PORT_PREFIX}|puertos?)\s+(?P<ports>{PORT_LIST})",
     re.IGNORECASE,
 )
+PROTOCOL_SELECTOR = (
+    rf"(?:por\s+)?(?P<protocol>tcp|udp)\b"
+    rf"(?:{PORT_PREFIX}\s+(?P<ports>{PORT_LIST}))?"
+)
 DESTINATION_SELECTOR = re.compile(
-    rf"(?P<cidr>{CIDR_TOKEN.pattern})\s+(?:por\s+)?(?P<protocol>tcp|udp)\b"
-    rf"(?:{PORT_PREFIX}\s+(?P<ports>{PORT_LIST}))?",
+    rf"(?P<cidr>{CIDR_TOKEN.pattern})\s+{PROTOCOL_SELECTOR}",
+    re.IGNORECASE,
+)
+CONTINUED_PROTOCOL = re.compile(
+    rf"\s*(?:,\s*(?:(?:y|o)\s+)?|(?:y|o)\s+){PROTOCOL_SELECTOR}",
+    re.IGNORECASE,
+)
+SCOPED_PERMISSION = re.compile(r"\b(?:se\s+limita\s+a|permitid[oa]s?)\b", re.IGNORECASE)
+CLAUSE_BOUNDARY = re.compile(r"[;!?\n]|\.(?=\s|$)")
+DENIAL_CONTEXT = re.compile(
+    r"\b(?:no|nunca|jamás|tampoco|sin|ni|ningun[oa]?|ningún|excepto|salvo|"
+    r"bloque\w*|deneg\w*|rechaz\w*|prohib\w*)\b",
     re.IGNORECASE,
 )
 ENFORCE_REQUEST = re.compile(
@@ -120,6 +134,25 @@ def _rule_cidrs(rule: dict) -> set:
     return set(_cidrs([networks] if isinstance(networks, str) else networks))
 
 
+def _supports_scoped_permission(quote: str, sources: tuple[str, ...], rule: dict) -> bool:
+    cidr = rule.get("destination", {}).get("cidr")
+    if cidr is None:
+        return False
+    for phrase in SCOPED_PERMISSION.finditer(quote):
+        for source in sources:
+            for occurrence in re.finditer(re.escape(quote), source):
+                start = occurrence.start() + phrase.start()
+                end = occurrence.start() + phrase.end()
+                prefix = CLAUSE_BOUNDARY.split(source[:start])[-1]
+                suffix = CLAUSE_BOUNDARY.split(source[end:], maxsplit=1)[0]
+                if not DENIAL_CONTEXT.search(prefix) and any(
+                    match.group().lower() == cidr.lower() and not DENIAL_CONTEXT.search(suffix[:match.start()])
+                    for match in CIDR_TOKEN.finditer(suffix)
+                ):
+                    return True
+    return False
+
+
 def _check_restrictions(text: str, answers: dict[str, str], rules: list[dict]) -> list[Issue]:
     issues = []
     sources = (text, *answers.values())
@@ -154,8 +187,11 @@ def _check_restrictions(text: str, answers: dict[str, str], rules: list[dict]) -
         network = next(_cidrs([match["cidr"]]), None)
         if network is not None:
             protocols = expected.setdefault(network, {})
-            ports = protocols.setdefault(match["protocol"].lower(), set())
-            ports.update(map(int, PORT_TOKEN.findall(match["ports"] or "")))
+            selector = match
+            while selector is not None:
+                ports = protocols.setdefault(selector["protocol"].lower(), set())
+                ports.update(map(int, PORT_TOKEN.findall(selector["ports"] or "")))
+                selector = CONTINUED_PROTOCOL.match(scoped_text, selector.end())
 
     covered = {}
     for index, (rule, networks) in enumerate(zip(rules, rule_networks)):
@@ -204,6 +240,11 @@ def check_grounding(text: str, result: dict, answers: dict[str, str] | None = No
         return [Issue("MISSING_EVIDENCE", "evidence", "evidence quotes are missing")]
 
     values = dict(_operational_values(policy))
+    allow_rules = {
+        f"spec.rules[{index}].effect": rule
+        for index, rule in enumerate(policy["spec"]["rules"])
+        if rule["effect"] == "allow"
+    }
     grounded = set()
     for item in evidence:
         if not isinstance(item, dict):
@@ -215,7 +256,9 @@ def check_grounding(text: str, result: dict, answers: dict[str, str] | None = No
         elif not any(quote in source for source in sources):
             issues.append(Issue("HALLUCINATED_VALUE", path, "quote does not appear in the policy text or answers"))
         elif path in values:
-            if _supports_value(path, values[path], quote):
+            if _supports_value(path, values[path], quote) or (
+                path in allow_rules and _supports_scoped_permission(quote, sources, allow_rules[path])
+            ):
                 grounded.add(path)
             else:
                 issues.append(Issue("HALLUCINATED_VALUE", path, "quote does not support the value"))

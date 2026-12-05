@@ -1,0 +1,106 @@
+{
+  "text_hash": "3809e01b7158c0d9dc6a2e004dd422d2eeeb46ae36c79cb93ee2245817054a63",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 14930,
+    "response_hash": "e358d1f2d45b48a71635ef4ba0da11ecf8ce13a6fc76193bb8805f025a78d89e"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "mirror"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "mirror"
+        },
+        "direction": "egress",
+        "rules": [
+          {
+            "effect": "allow",
+            "destination": {
+              "cidr": "192.0.2.70/32"
+            },
+            "protocols": [
+              "tcp"
+            ],
+            "ports": [
+              443
+            ]
+          },
+          {
+            "effect": "allow",
+            "destination": {
+              "cidr": "2001:db8:70::7/128"
+            },
+            "protocols": [
+              "tcp"
+            ],
+            "ports": [
+              8443
+            ]
+          }
+        ],
+        "defaultAction": "deny",
+        "mode": "audit"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "mirror"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "salida"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "pueden usar"
+      },
+      {
+        "path": "spec.rules[0].destination.cidr",
+        "quote": "192.0.2.70/32"
+      },
+      {
+        "path": "spec.rules[0].protocols[0]",
+        "quote": "TCP"
+      },
+      {
+        "path": "spec.rules[0].ports[0]",
+        "quote": "443"
+      },
+      {
+        "path": "spec.rules[1].effect",
+        "quote": "pueden usar"
+      },
+      {
+        "path": "spec.rules[1].destination.cidr",
+        "quote": "2001:db8:70::7/128"
+      },
+      {
+        "path": "spec.rules[1].protocols[0]",
+        "quote": "TCP"
+      },
+      {
+        "path": "spec.rules[1].ports[0]",
+        "quote": "8443"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Bloquear todo otro tráfico saliente."
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

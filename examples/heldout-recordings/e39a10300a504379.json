@@ -1,0 +1,83 @@
+{
+  "text_hash": "e39a10300a5043798541dcb5b5c68db771fc2205a0cffb6624e267a8df2dc1de",
+  "metadata": {
+    "model": "gemini-3.6-flash",
+    "source": "gemini-recorded",
+    "latency_ms": 11076,
+    "response_hash": "4aa54d6bb963ff670d52ea672a2fedb0d12bc068e436c89fe1475bcaf311d50f"
+  },
+  "result": {
+    "status": "ok",
+    "policy": {
+      "apiVersion": "policy.example/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "reviews"
+      },
+      "spec": {
+        "subject": {
+          "type": "cgroup",
+          "name": "reviews"
+        },
+        "direction": "ingress",
+        "rules": [
+          {
+            "effect": "allow",
+            "destination": {
+              "cidr": "198.51.100.0/25"
+            },
+            "protocols": [
+              "tcp"
+            ],
+            "ports": [
+              443,
+              9443
+            ]
+          }
+        ],
+        "defaultAction": "deny",
+        "mode": "audit"
+      }
+    },
+    "evidence": [
+      {
+        "path": "spec.subject.type",
+        "quote": "contenedores"
+      },
+      {
+        "path": "spec.subject.name",
+        "quote": "reviews"
+      },
+      {
+        "path": "spec.direction",
+        "quote": "entrante"
+      },
+      {
+        "path": "spec.rules[0].effect",
+        "quote": "permitir"
+      },
+      {
+        "path": "spec.rules[0].destination.cidr",
+        "quote": "198.51.100.0/25"
+      },
+      {
+        "path": "spec.rules[0].protocols[0]",
+        "quote": "TCP"
+      },
+      {
+        "path": "spec.rules[0].ports[0]",
+        "quote": "443"
+      },
+      {
+        "path": "spec.rules[0].ports[1]",
+        "quote": "9443"
+      },
+      {
+        "path": "spec.defaultAction",
+        "quote": "Bloquear todo lo demás en entrada."
+      }
+    ],
+    "clarifications": [],
+    "assumptions": []
+  }
+}
