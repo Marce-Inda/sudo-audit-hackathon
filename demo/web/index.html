@@ -11,15 +11,26 @@
 <body>
   <header class="masthead">
     <div class="brand"><span class="mark" aria-hidden="true">✓</span> Sudo Audit</div>
-    <span class="environment">Simulation · Synthetic traffic</span>
+    <a class="masthead-link" href="https://marce-inda.github.io/sudo-audit-hackathon/media/sudo-audit-devpost.mp4">Watch the walkthrough</a>
   </header>
   <main>
     <div class="title">
       <p class="eyebrow">Network policy review</p>
-      <h1>Protect the payments connection.</h1>
-      <p>Review a change to outbound network access before it reaches production.</p>
-      <a id="lab-link" href="#lab-review" hidden>See the recorded lab result</a>
+      <h1>Catch checkout regressions before approval.</h1>
+      <p>See which connections a policy change would break. Then compare the prediction with a recorded Docker lab run.</p>
+
     </div>
+    <section class="lab-overview" id="lab-overview" aria-labelledby="lab-overview-title" hidden>
+      <div class="lab-overview-header">
+        <div>
+          <h2 id="lab-overview-title">Payment connection in the Docker lab</h2>
+          <p>Recorded connection checks against mock services on isolated networks.</p>
+        </div>
+        <a href="#lab-review">See the recorded lab result</a>
+      </div>
+      <ol class="lab-stages" id="lab-stages"></ol>
+    </section>
+    <p class="eyebrow review-label">Interactive policy preview</p>
     <nav class="switcher" aria-label="Review proposals">
       <button type="button" id="proposed" aria-pressed="true" disabled>Original proposal</button>
       <button type="button" id="corrected" aria-pressed="false" disabled>Corrected proposal</button>
@@ -57,12 +68,15 @@
           <p id="model"></p>
         </details>
       </section>
-      <section class="export" aria-label="Review downloads">
-        <button type="button" id="report">Download Markdown report</button>
-        <button type="button" id="audit">Download audit log</button>
-        <span id="export-note"></span>
-      </section>
-      <section class="panel" id="lab-review" aria-labelledby="lab-title" hidden>
+      <details class="panel export-panel">
+        <summary>Review report and audit log</summary>
+        <div class="export">
+          <button type="button" id="report">Download Markdown report</button>
+          <button type="button" id="audit">Download audit log</button>
+          <span id="export-note"></span>
+        </div>
+      </details>
+      <section class="panel" id="lab-review" aria-labelledby="lab-title" tabindex="-1" hidden>
         <div class="panel-heading">
           <h2 id="lab-title">Prediction checked against real connections</h2>
           <p id="lab-summary"></p>
@@ -71,7 +85,7 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th scope="col">Run</th><th scope="col">Provider prediction</th><th scope="col">Provider observed</th><th scope="col">Unrelated service observed</th></tr>
+              <tr><th scope="col">Run</th><th scope="col">Predicted payment access</th><th scope="col">Observed payment access</th><th scope="col">Observed unrelated access</th></tr>
             </thead>
             <tbody id="lab-results"></tbody>
           </table>
@@ -83,7 +97,7 @@
           <h2 id="agent-title">Agent-generated retry test</h2>
           <p id="agent-summary"></p>
         </div>
-        <p class="lab-note" id="agent-model"></p>
+        <p class="lab-note" id="agent-description"></p>
         <ol id="agent-steps" class="agent-steps"></ol>
         <div class="table-wrap">
           <table>

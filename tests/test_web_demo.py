@@ -37,7 +37,7 @@ class WebDemoTests(unittest.TestCase):
             page = path.read_text(encoding="utf-8")
         self.assertIn("Block all other outbound traffic", page)
         self.assertIn("English translation of the Spanish source", page)
-        self.assertIn("Approve in simulation", page)
+        self.assertIn("Record demo approval", page)
         self.assertNotIn("Bloquear todo otro tráfico saliente", page)
         self.assertNotIn("solo pueden usar", page)
 

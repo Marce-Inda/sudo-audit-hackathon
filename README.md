@@ -4,7 +4,7 @@
 
 A platform team wants to restrict outbound traffic from its payments service to a private network. In the demo, Sudo Audit shows that the proposed policy would also block a sample Stripe connection. The reviewer can see the affected connection, the default-deny decision, and the sentence that supports it.
 
-[Open the live demo](https://marce-inda.github.io/sudo-audit-hackathon/) · [Watch the walkthrough](https://marce-inda.github.io/sudo-audit-hackathon/media/sudo-audit-devpost.mp4) · [See the evaluation results](#evaluation)
+[Open the interactive demo](https://marce-inda.github.io/sudo-audit-hackathon/) · [Watch the walkthrough](https://marce-inda.github.io/sudo-audit-hackathon/media/sudo-audit-devpost.mp4) · [See the evaluation results](#evaluation)
 
 ## What makes it different
 
@@ -14,9 +14,9 @@ A platform team wants to restrict outbound traffic from its payments service to 
 
 ## Web demo
 
-Open [the live review](https://marce-inda.github.io/sudo-audit-hackathon/) to see why the original proposal would block the sample Stripe connection. Select **Try corrected proposal**, review both connectivity requirements, then select **Approve in simulation**. Download the Markdown report and matching audit log from either completed review.
+Open [the interactive review](https://marce-inda.github.io/sudo-audit-hackathon/) to see why the original proposal would block the sample Stripe connection. Select **Try corrected proposal**, review both connectivity requirements, then select **Record demo approval**. Download the Markdown report and matching audit log from either completed review.
 
-The public demo runs in English without a sign-in or API key. It uses recorded Gemini responses and a synthetic traffic sample. Approving in the public replay reveals a prepared simulation record.
+The public demo runs in English without a sign-in or API key. The policy preview uses recorded Gemini responses and sample traffic. The recorded Docker lab result shows real connections to mock services. Recording demo approval reveals a prepared review record.
 
 ### Run the web demo locally
 

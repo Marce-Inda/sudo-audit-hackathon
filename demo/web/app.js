@@ -7,7 +7,7 @@ const choices = ["proposed", "corrected"];
 const reviews = {};
 const decisions = {};
 const names = {
-  "payments-provider": "Stripe must stay reachable",
+  "payments-provider": "Payment provider must stay reachable",
   "restrict-external-https": "Unrelated external HTTPS must be blocked",
 };
 const phaseNames = {baseline: "Baseline", restricted: "Restrictive policy", corrected: "Corrected policy"};
@@ -35,16 +35,22 @@ function showLab(evidence) {
   const outcomeNames = {allow: "Reached", deny: "Unreachable", error: "Error"};
   const predictionNames = {allow: "Allow", deny: "Deny"};
   const checks = evidence.result.checks;
+  const stages = [];
   get("lab-results").replaceChildren(...Object.entries(phaseNames).map(([phase, label]) => {
     const row = document.createElement("tr");
     const provider = checks.find((check) => check.phase === phase && check.service === "provider");
     const unrelated = checks.find((check) => check.phase === phase && check.service === "unrelated");
     const heading = element("th", label);
     heading.scope = "row";
+    const outcome = outcomeNames[provider.observed];
+    const stage = document.createElement("li");
+    stage.append(element("span", label), element("strong", outcome));
+    stage.dataset.outcome = provider.observed;
+    stages.push(stage);
     row.append(
       heading,
       element("td", predictionNames[provider.predicted] || "Baseline control"),
-      element("td", outcomeNames[provider.observed]),
+      element("td", outcome),
       element("td", outcomeNames[unrelated.observed]),
     );
     return row;
@@ -54,7 +60,8 @@ function showLab(evidence) {
   get("lab-summary").textContent = `${matches} of ${predictions.length} predictions matched`;
   get("lab-download").addEventListener("click", () =>
     saveFile(JSON.stringify(evidence, null, 2) + "\n", "sudo-audit-lab-evidence.json"));
-  get("lab-link").hidden = false;
+  get("lab-stages").replaceChildren(...stages);
+  get("lab-overview").hidden = false;
   get("lab-review").hidden = false;
 }
 
@@ -65,7 +72,7 @@ function showAgent(evidence) {
   const predictions = result.checks.filter((check) => check.predicted);
   const matches = predictions.filter((check) => check.matched).length;
   get("agent-summary").textContent = `${matches} of ${predictions.length} predictions matched`;
-  get("agent-model").textContent = `${scenario.model} proposed this sequence. The Docker lab executed it unchanged in each phase.`;
+  get("agent-description").textContent = `The agent proposed the retry sequence. The Docker lab ran the same sequence in each phase.`;
   get("agent-steps").replaceChildren(...scenario.plan.steps.map((service) => element("li", services[service])));
   get("agent-results").replaceChildren(...Object.entries(phaseNames).map(([phase, label]) => {
     const row = document.createElement("tr");
@@ -98,12 +105,12 @@ function render(focus = false) {
     get(choice).disabled = busy;
   }
   get("decision").dataset.state = blocked ? "blocked" : "clear";
-  get("decision-label").textContent = blocked ? "Approval blocked" : approved ? "Approved in simulation" : "Ready for review";
-  get("decision-title").textContent = blocked ? "Stripe would lose connectivity." : "Stripe stays reachable.";
+  get("decision-label").textContent = blocked ? "Approval blocked" : approved ? "Demo approval recorded" : "Ready for review";
+  get("decision-title").textContent = blocked ? "Checkout would lose its payment connection." : "Checkout would keep its payment connection.";
   get("decision-detail").textContent = blocked
-    ? "The policy allows only private-network traffic. Stripe is outside that network, so the default rule blocks it."
-    : "The targeted exception preserves Stripe access and keeps unrelated external HTTPS blocked.";
-  get("next").textContent = blocked ? "Try corrected proposal" : "Approve in simulation";
+    ? "The proposed policy allows only private-network traffic, which excludes the payment provider."
+    : "The targeted exception allows the payment connection while unrelated external HTTPS remains blocked.";
+  get("next").textContent = blocked ? "Try corrected proposal" : "Record demo approval";
   get("next").hidden = approved;
   get("next").disabled = busy;
   get("summary").textContent = `${passing} of ${review.requirements.length} requirements passed`;
@@ -111,18 +118,20 @@ function render(focus = false) {
     const requirement = item.requirement;
     const failed = item.after.decision !== requirement.expected;
     const row = element("article", "", "requirement");
-    const name = element("div", "");
-    name.append(
-      element("h3", names[requirement.id] || requirement.description),
-      element("p", `${requirement.destination} · ${requirement.protocol.toUpperCase()} ${requirement.port}`, "endpoint"),
-    );
+    const name = element("h3", names[requirement.id] || requirement.description);
     const result = element("div", "", "result");
     result.append(
       element("strong", failed ? "Failed" : "Passed", failed ? "fail" : "pass"),
       element("span", `Current ${item.before.decision} → Proposed ${item.after.decision}`),
     );
     const evidence = [item.explanation, ...item.destination_evidence.map((quote) => `«${quote}»`)];
-    row.append(name, result, element("blockquote", evidence.join(" · ")));
+    const details = element("details", "", "requirement-evidence");
+    details.append(
+      element("summary", "See the policy evidence"),
+      element("p", `${requirement.destination} · ${requirement.protocol.toUpperCase()} ${requirement.port}`, "endpoint"),
+      element("blockquote", evidence.join(" · ")),
+    );
+    row.append(name, result, details);
     return row;
   }));
   get("changes-count").textContent = `${review.counts.newly_denied} newly denied`;
