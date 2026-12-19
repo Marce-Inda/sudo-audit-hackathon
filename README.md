@@ -18,6 +18,14 @@ Open [the interactive review](https://marce-inda.github.io/sudo-audit-hackathon/
 
 The public demo runs in English without a sign-in or API key. The policy preview uses recorded Gemini responses and sample traffic. The recorded Docker lab result shows real connections to mock services. Recording demo approval reveals a prepared review record.
 
+### Interface screenshots
+
+Screenshots from the public interactive demo:
+
+| Original proposal | Corrected proposal | Docker lab and agent retry results |
+| --- | --- | --- |
+| [![Approval blocked](media/07-interface-blocked.jpg)](media/07-interface-blocked.jpg) | [![Demo approval recorded](media/08-interface-corrected.jpg)](media/08-interface-corrected.jpg) | [![Recorded Docker and agent results](media/09-interface-lab-and-agent.jpg)](media/09-interface-lab-and-agent.jpg) |
+
 ### Run the web demo locally
 
 From the repository root, run:
