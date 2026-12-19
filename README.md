@@ -4,7 +4,7 @@
 
 A platform team wants to restrict outbound traffic from its payments service to a private network. In the demo, Sudo Audit shows that the proposed policy would also block a sample Stripe connection. The reviewer can see the affected connection, the default-deny decision, and the sentence that supports it.
 
-[Open the interactive demo](https://marce-inda.github.io/sudo-audit-hackathon/) · [Watch the walkthrough](https://marce-inda.github.io/sudo-audit-hackathon/media/sudo-audit-devpost.mp4) · [See the evaluation results](#evaluation)
+[Open the interactive demo](https://marce-inda.github.io/sudo-audit-hackathon/) · [Watch the English-narrated walkthrough](https://marce-inda.github.io/sudo-audit-hackathon/media/sudo-audit-devpost.mp4) · [See the evaluation results](#evaluation)
 
 ## What makes it different
 
